@@ -142,6 +142,17 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 <script>
 const DATA = {
 star:{
+ luckMeta:{
+  bestCamp:"Starpunks",
+  bestSess:"Session 009 · Lumina",
+  bestSessAvg:"12.86",
+  bestSessN:29,
+  worstCamp:"Dust Runners",
+  worstSess:"Session 001 · Fresh Meat",
+  worstSessAvg:"8.57",
+  worstSessN:35
+ },
+
  name:"Crit Happens!",
  campaigns:["Starpunks", "False Dawn", "Dust Runners"],
  sessions:20,hours:"40h 00m",rolls:1281,dice:1684,d20:742,avg:"10.90",nat20:40,nat1:46,damage:2541,healing:237,attacks:314,checks:167,saves:131,death:13,
@@ -374,6 +385,17 @@ star:{
  }
 },
 flame:{
+ luckMeta:{
+  bestCamp:"Flame & Shadow",
+  bestSess:"Session 052 · Turbo Rodeo",
+  bestSessAvg:"12.67",
+  bestSessN:18,
+  worstCamp:"Flame & Shadow",
+  worstSess:"Session 054 · Hazbin Hotel",
+  worstSessAvg:"7.75",
+  worstSessN:8
+ },
+
  name:"attaNOTics",
  campaigns:["Flame & Shadow"],
  sessions:14,hours:"25h 53m",rolls:346,dice:644,d20:227,avg:"10.41",nat20:7,nat1:8,damage:682,healing:47,attacks:24,checks:89,saves:28,death:0,
@@ -1217,9 +1239,12 @@ function luckHighlights(d){
   const minAvg = Math.min(...entries.map(x=>x.avg));
   const luckiest = entries.filter(x=>x.avg===maxAvg).map(x=>x.name).join(' & ');
   const unluckiest = entries.filter(x=>x.avg===minAvg).map(x=>x.name).join(' & ');
+  const lm = d.luckMeta || {};
+  const luckySpot = lm.bestCamp && lm.bestSess ? `<br><small>Peak stretch: ${lm.bestCamp} · ${lm.bestSess} (${lm.bestSessAvg} avg, n=${lm.bestSessN})</small>` : '';
+  const unluckySpot = lm.worstCamp && lm.worstSess ? `<br><small>Rough stretch: ${lm.worstCamp} · ${lm.worstSess} (${lm.worstSessAvg} avg, n=${lm.worstSessN})</small>` : '';
   return `<div class="split">
-    <div class="luck-card lucky"><div class="smallcaps">🍀 Luckiest player</div><h3 class="highlight">${luckiest}</h3><p>${maxAvg.toFixed(2)} avg single d20</p></div>
-    <div class="luck-card unlucky"><div class="smallcaps">💀 Unluckiest player</div><h3 class="pinktxt">${unluckiest}</h3><p>${minAvg.toFixed(2)} avg single d20</p></div>
+    <div class="luck-card lucky"><div class="smallcaps">🍀 Luckiest player</div><h3 class="highlight">${luckiest}</h3><p>${maxAvg.toFixed(2)} avg single d20${luckySpot}</p></div>
+    <div class="luck-card unlucky"><div class="smallcaps">💀 Unluckiest player</div><h3 class="pinktxt">${unluckiest}</h3><p>${minAvg.toFixed(2)} avg single d20${unluckySpot}</p></div>
   </div>`;
 }
 function luckGraph(d){
@@ -1377,7 +1402,7 @@ function build(){
  slides.push(slide("THE ADVENTURE",`<h2>One party.<br><span class="highlight">${d.sessions} sessions.</span></h2>`,`<p class="lede">The campaign was measured in hours, but remembered in bad decisions.</p><div class="metric-grid">${metric(d.hours,"time at the table")}${metric(d.sessionAvg,"average session")}${metric(fmt(d.rolls),"roll events")}${metric(fmt(d.dice),"individual dice")}</div>`));
  slides.push(slide("TIME WELL WASTED",`<div class="big blue">${d.hours}</div><h2>That's a lot of long rests.</h2>`,`<div class="metric-grid">${metric(d.sessions,"sessions played")}${metric(d.shortest,"shortest session")}${metric(d.gapAvg,"average gap")}${metric(d.gapMax,"longest break")}</div><div class="callout"><div class="smallcaps">Longest session · ${d.longestCampaign}</div><h3>${d.longestName}</h3><p><b class="highlight">${d.longest}</b> · ${d.longestDate}</p></div><div class="statline"><span>Longest gap</span><b>${d.gapText}</b></div>`));
  slides.push(slide("THE DICE HAVE SPOKEN",`<div class="artrow">${dieArt()}<div><div class="big">${d.avg}</div><h2>Average natural d20.</h2></div></div>`,`<p class="lede">Across ${fmt(d.d20)} single-d20 results. A perfectly fair d20 averages 10.5.</p><div class="metric-grid">${metric(fmt(d.d20),"single d20 samples")}${metric(fmt(d.nat20),"natural 20s")}${metric(fmt(d.nat1),"natural 1s")}${metric(fmt(d.rolls),"roll events")}</div>${luckHighlights(d)}${luckGraph(d)}<p class="note">Averages use raw single-d20 results only, not selected outcomes from advantage/disadvantage rolls.</p>`));
- slides.push(slide("THE HIGH POINTS & LOW POINTS",`<h2>Fortune favours<br><span class="highlight">some of you.</span></h2>`,`<div class="metric-grid">${metric(d.nat20,"natural 20s")}${metric(d.nat1,"natural 1s")}${metric(d.bestAvg,"best session average")}${metric(d.worstAvg,"worst session average")}</div><div class="callout"><div class="smallcaps">Luckiest session · ${d.bestCampaign}</div><h3>${d.sessionBest}</h3><p>${d.bestAvg} average across ${d.bestN} single-d20 rolls · ${d.bestCampaign}</p></div><div class="callout"><div class="smallcaps">Unluckiest session · ${d.worstCampaign}</div><h3>${d.sessionWorst}</h3><p>${d.worstAvg} average across ${d.worstN} single-d20 rolls · ${d.worstCampaign}</p></div>`));
+ slides.push(slide("THE HIGH POINTS & LOW POINTS",`<h2>Fortune favours<br><span class="highlight">some of you.</span></h2>`,`<div class="metric-grid">${metric(d.nat20,"natural 20s")}${metric(d.nat1,"natural 1s")}${metric(d.bestAvg,"best session average")}${metric(d.worstAvg,"worst session average")}</div><div class="callout"><div class="smallcaps">Luckiest session · ${d.luckMeta?.bestCamp || d.bestCampaign} · ${d.luckMeta?.bestSess || d.sessionBest}</div><h3>${d.sessionBest}</h3><p>${d.bestAvg} average across ${d.bestN} single-d20 rolls · <b>Campaign:</b> ${d.luckMeta?.bestCamp || d.bestCampaign} · <b>Session:</b> ${d.luckMeta?.bestSess || d.sessionBest}</p></div><div class="callout"><div class="smallcaps">Unluckiest session · ${d.luckMeta?.worstCamp || d.worstCampaign} · ${d.luckMeta?.worstSess || d.sessionWorst}</div><h3>${d.sessionWorst}</h3><p>${d.worstAvg} average across ${d.worstN} single-d20 rolls · <b>Campaign:</b> ${d.luckMeta?.worstCamp || d.worstCampaign} · <b>Session:</b> ${d.luckMeta?.worstSess || d.sessionWorst}</p></div>`));
  slides.push(slide("THE DAMAGE REPORT",`<div class="big pink">${fmt(d.damage)}</div><h2>Damage rolled.</h2>`,`<p class="lede">The party made a lasting impression on the local ecosystem.</p><div class="metric-grid">${metric(fmt(d.healing),"healing rolled")}${metric(fmt(d.attacks),"attack rolls")}${metric(fmt(d.checks),"ability checks")}${metric(fmt(d.saves),"ordinary saves")}</div><div class="graph"><div class="graph-title">How the party spent its rolls</div>${bars([["Attacks",d.attacks],["Checks",d.checks],["Saves",d.saves],["Damage",d.damage]])}</div><p class="note">Damage and healing are recorded roll totals, not necessarily hit points actually applied. They may include overkill, resistance, or multi-target effects.</p>`));
  slides.push(slide("FAVOURITE WAYS TO CAUSE TROUBLE",`<h2>Weapon<br>of choice.</h2>`,`<div class="artrow">${weaponArt()}<div><p class="lede">Most-used attack actions across the party, plus each player's recorded attack count.</p></div></div>${bars(d.weapons)}<div class="graph"><div class="graph-title">Recorded attack count by player</div>${playerWeaponRows(d,people)}</div>`));
  slides.push(slide("THE PARTY'S OTHER TALENTS",`<h2>Not just<br>violence.</h2>`,`<p class="lede">Most frequently recorded ability checks.</p>${bars(d.skills)}<p class="note">These are recorded check labels, not a measure of success. The log does not include consistent DC or success data.</p>`));
