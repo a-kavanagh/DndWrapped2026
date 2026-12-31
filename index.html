@@ -68,7 +68,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .graph{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:18px;background:#ffffff08}
 .graph-title{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);font-weight:900;margin-bottom:10px}
 .spark{width:100%;height:auto;display:block}.legend{display:flex;gap:14px;font-size:10px;color:var(--muted);margin-top:8px}
-.dualbar{display:grid;gap:10px}.dualrow{display:grid;grid-template-columns:82px 1fr 38px;gap:8px;align-items:center;font-size:11px}.dualrow .track{height:8px;border-radius:9px;background:#ffffff16;position:relative;overflow:hidden}.dualrow .fill{height:100%;border-radius:9px;background:var(--blue)}.dualrow .fair{position:absolute;left:50%;top:-2px;height:12px;width:2px;background:var(--gold);z-index:2}
+.dualbar{display:grid;gap:10px}.dualrow{display:grid;grid-template-columns:82px 1fr 38px;gap:8px;align-items:center;font-size:11px}.dualrow .track{height:8px;border-radius:9px;background:#ffffff16;position:relative;overflow:hidden}.dualrow .fill{height:100%;border-radius:9px;background:var(--blue)}.dualrow .fair{position:absolute;top:-2px;height:12px;width:2px;background:var(--gold);z-index:2}
 .choice-campaign{font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.08em;text-transform:uppercase}
 @media(min-width:700px){header{padding-left:28px;padding-right:28px}.track-label{display:inline}.slide{padding:34px}.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.metric{padding:19px}.pick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.split{grid-template-columns:1fr}}
@@ -585,8 +585,9 @@ function luckHighlights(d){
 function luckGraph(d){
  const people=Object.entries(d.players);
  const vals=people.map(([name,p])=>({name,v:Number(p.avg)}));
- const min=8,max=13.5,scale=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100));
- return `<div class="graph"><div class="graph-title">Average single-d20 result by player · gold marker = fair 10.5</div><div class="dualbar">${vals.map(x=>`<div class="dualrow"><span>${x.name}</span><div class="track"><i class="fair"></i><div class="fill" style="width:${scale(x.v)}%"></div></div><b>${x.v.toFixed(2)}</b></div>`).join('')}</div><div class="legend"><span>— Recorded average</span><span style="color:var(--gold)">│ Fair d20 = 10.5</span></div></div>`
+ const min=8,max=13.5,fair=10.5,scale=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100));
+ const fairPct=scale(fair);
+ return `<div class="graph"><div class="graph-title">Average single-d20 result by player · gold marker = fair 10.5</div><div class="dualbar">${vals.map(x=>`<div class="dualrow"><span>${x.name}</span><div class="track"><i class="fair" style="left:${fairPct.toFixed(2)}%"></i><div class="fill" style="width:${scale(x.v)}%"></div></div><b>${x.v.toFixed(2)}</b></div>`).join('')}</div><div class="legend"><span>— Recorded average</span><span style="color:var(--gold)">│ Fair d20 = 10.5</span></div></div>`
 }
 function renderTitles(titles){
   if(!titles || !titles.length) return '';
