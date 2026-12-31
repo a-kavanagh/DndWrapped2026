@@ -89,6 +89,8 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .collage-tile{position:absolute;border-radius:16px;overflow:hidden;border:2px solid #ffffff28;box-shadow:0 14px 36px #00000088;background:#1a1a28;opacity:0;transform:scale(.9) rotate(var(--rot,0deg));transition:opacity 1.8s ease,transform 2.1s cubic-bezier(.22,.61,.36,1),left 1.6s ease,top 1.6s ease,width 1.6s ease,height 1.6s ease;will-change:transform,opacity}
 .collage-tile.visible{opacity:1;transform:scale(1) rotate(var(--rot,0deg))}
 .collage-tile.leaving{opacity:0;transform:scale(1.03) rotate(calc(var(--rot,0deg) * -1))}
+.collage-tile.center-tile{transition:opacity .95s ease-in-out,transform 1.15s cubic-bezier(.22,.61,.36,1)}
+.collage-tile.center-tile.leaving{opacity:0;transform:scale(.96) rotate(var(--rot,0deg))}
 .collage-tile img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;transform:scale(var(--img-scale,1.04)) translate(0%,0%);animation:var(--img-anim,kenburns) var(--img-dur,10s) ease-in-out infinite alternate}
 @keyframes kenburns{0%{transform:scale(1.02) translate(0%,0%)}100%{transform:scale(1.11) translate(0%,0%)}}
 @keyframes panAcrossX{0%{object-position:6% 50%;transform:scale(1.06) translateX(0%)}50%{object-position:50% 50%;transform:scale(1.08) translateX(0%)}100%{object-position:94% 50%;transform:scale(1.06) translateX(0%)}}
@@ -197,20 +199,20 @@ star:{
   skill:"Acrobatics / Intelligence",skillN:4,
   max:"34",maxRoll:"Nyx · Custom 4d10 · Dust Runners",
   topD20Roll:{
-   total:"27",
-   rollType:"Ability / skill check (d20-based)",
-   breakdown:"d20 roll (19) + modifier (+8)",
-   session:"Nov 23 · Lumina",
-   campaign:"Starpunks",
-   date:"Nov 23"
+   total:"29",
+   rollType:"Greataxe (to hit) · Freya",
+   breakdown:"1d20 (19) + mod (+10) = 29",
+   session:"Jan 13 · False Dawn 035 · Godspark",
+   campaign:"False Dawn",
+   date:"Jan 13"
   },
   topTotalRoll:{
    total:"34",
-   rollType:"Custom 4d10 roll (Nyx)",
-   breakdown:"4d10 dice roll + modifier (logged total 34)",
-   session:"Session · Dust Runners",
+   rollType:"custom (roll) · Nyx",
+   breakdown:"4d10 [9, 6, 10, 9] + mod (+0) = 34",
+   session:"Mar 17 · Dust Runners 004 · Crowd Control",
    campaign:"Dust Runners",
-   date:"2026"
+   date:"Mar 17"
   },
   adv:21,
   titles:[
@@ -227,20 +229,20 @@ star:{
   skill:"Perception",skillN:7,
   max:"30",maxRoll:"Chad · Greatsword of Wounding · False Dawn",
   topD20Roll:{
-   total:"26",
-   rollType:"d20-based roll",
-   breakdown:"d20 roll (18) + modifier (+8)",
-   session:"Nov 23 · Lumina",
-   campaign:"Starpunks",
-   date:"Nov 23"
+   total:"30",
+   rollType:"Greatsword of Wounding (to hit) · Chad",
+   breakdown:"1d20 (19) + mod (+11) = 30",
+   session:"Jan 20 · False Dawn 036 · A New Dawn",
+   campaign:"False Dawn",
+   date:"Jan 20"
   },
   topTotalRoll:{
-   total:"30",
-   rollType:"Attack roll / damage with Greatsword of Wounding (Chad)",
-   breakdown:"Dice roll + modifier (logged total 30)",
-   session:"Session · False Dawn",
+   total:"29",
+   rollType:"Greatsword of Wounding (to hit) · Chad",
+   breakdown:"1d20 [18] + mod (+11) = 29",
+   session:"Jan 13 · False Dawn 035 · Godspark",
    campaign:"False Dawn",
-   date:"2026"
+   date:"Jan 13"
   },
   adv:7,
   titles:[
@@ -257,20 +259,20 @@ star:{
   skill:"Arcana",skillN:9,
   max:"48",maxRoll:"Probable · Hit Die heal 4d10 · Dust Runners",
   topD20Roll:{
-   total:"27",
-   rollType:"d20-based roll",
-   breakdown:"d20 roll (19) + modifier (+8)",
-   session:"Nov 23 · Lumina",
-   campaign:"Starpunks",
-   date:"Nov 23"
+   total:"31",
+   rollType:"Elemental Strikes (to hit) · Pax",
+   breakdown:"1d20 (20) + mod (+11) = 31",
+   session:"Jan 6 · False Dawn 034 · Valorites",
+   campaign:"False Dawn",
+   date:"Jan 6"
   },
   topTotalRoll:{
    total:"48",
-   rollType:"4d10 Hit Die healing roll (Probable)",
-   breakdown:"4d10 dice roll + modifier (logged total 48)",
-   session:"Session · Dust Runners",
+   rollType:"HIT DIE (heal) · Probable",
+   breakdown:"4d10 [7, 6, 9, 6] + mod (+20) = 48",
+   session:"Feb 17 · Dust Runners 002 · Dead Ahead",
    campaign:"Dust Runners",
-   date:"2026"
+   date:"Feb 17"
   },
   adv:9,
   titles:[
@@ -287,20 +289,20 @@ star:{
   skill:"Persuasion",skillN:2,
   max:"27",maxRoll:"Gwynla · Cure Wounds 4d8 · False Dawn",
   topD20Roll:{
-   total:"25",
-   rollType:"d20-based roll (Natural 20)",
-   breakdown:"d20 roll (20) + modifier (+5)",
-   session:"Session · Starpunks",
-   campaign:"Starpunks",
-   date:"2026"
+   total:"27",
+   rollType:"Maul (to hit) · Liri",
+   breakdown:"1d20 (20) + mod (+7) = 27",
+   session:"May 3 · Dust Runners 006 · Scraptown Finale",
+   campaign:"Dust Runners",
+   date:"May 3"
   },
   topTotalRoll:{
    total:"27",
-   rollType:"Cure Wounds (4d8) healing roll (Gwynla)",
-   breakdown:"4d8 dice roll + modifier (logged total 27)",
-   session:"Session · False Dawn",
+   rollType:"Cure Wounds (heal) · Gwynla",
+   breakdown:"4d8 [3, 7, 4, 4] + mod (+9) = 27",
+   session:"Jan 20 · False Dawn 036 · A New Dawn",
    campaign:"False Dawn",
-   date:"2026"
+   date:"Jan 20"
   },
   adv:6,
   titles:[
@@ -317,20 +319,20 @@ star:{
   skill:"Stealth",skillN:13,
   max:"33",maxRoll:"Throk · Synaptic Static 8d6 · False Dawn",
   topD20Roll:{
-   total:"26",
-   rollType:"d20-based roll (Natural 20)",
-   breakdown:"d20 roll (20) + modifier (+6)",
-   session:"Session · Starpunks",
-   campaign:"Starpunks",
-   date:"2026"
+   total:"29",
+   rollType:"Eldritch Blast (to hit) · Throk",
+   breakdown:"1d20 (19) + mod (+10) = 29",
+   session:"Jan 20 · False Dawn 036 · A New Dawn",
+   campaign:"False Dawn",
+   date:"Jan 20"
   },
   topTotalRoll:{
    total:"33",
-   rollType:"Synaptic Static (8d6) damage roll (Throk)",
-   breakdown:"8d6 dice roll + modifier (logged total 33)",
-   session:"Session · False Dawn",
+   rollType:"Synaptic Static (AK copy) (damage) · Throk",
+   breakdown:"8d6 [3, 4, 5, 3, 4, 3, 5, 6] + mod (+0) = 33",
+   session:"Jan 13 · False Dawn 035 · Godspark",
    campaign:"False Dawn",
-   date:"2026"
+   date:"Jan 13"
   },
   adv:10,
   titles:[
@@ -347,20 +349,20 @@ star:{
   skill:"Stealth",skillN:8,
   max:"46",maxRoll:"Sylas · Conjure Elemental 8d8 damage · False Dawn",
   topD20Roll:{
-   total:"25",
-   rollType:"d20-based roll",
-   breakdown:"d20 roll (19) + modifier (+6)",
-   session:"Session · Starpunks",
-   campaign:"Starpunks",
-   date:"2026"
+   total:"29",
+   rollType:"Palm Pistol (Exandria) (to hit) · Mae",
+   breakdown:"1d20 (20) + mod (+9) = 29",
+   session:"Apr 14 · Dust Runners 005 · Toxic Waste",
+   campaign:"Dust Runners",
+   date:"Apr 14"
   },
   topTotalRoll:{
    total:"46",
-   rollType:"Conjure Elemental (8d8) damage roll (Sylas)",
-   breakdown:"8d8 dice roll + modifier (logged total 46)",
-   session:"Session · False Dawn",
+   rollType:"Conjure Elemental (damage) · Sylas",
+   breakdown:"8d8 [8, 1, 6, 8, 8, 7, 5, 3] + mod (+0) = 46",
+   session:"Jan 20 · False Dawn 036 · A New Dawn",
    campaign:"False Dawn",
-   date:"2026"
+   date:"Jan 20"
   },
   adv:3,
   titles:[
@@ -429,19 +431,19 @@ flame:{
   max:"36",maxRoll:"Siog · Persuasion check · Jul 30",
   topD20Roll:{
    total:"36",
-   rollType:"Persuasion check (Siog)",
-   breakdown:"d20 roll (20) + modifier (+16)",
-   session:"Jul 30 · Flame & Shadow",
+   rollType:"Persuasion (check) · Siog",
+   breakdown:"1d20 (19) + mod (+17) = 36",
+   session:"Jul 30 · Flame & Shadow 058 · Late Night Special",
    campaign:"Flame & Shadow",
    date:"Jul 30"
   },
   topTotalRoll:{
-   total:"36",
-   rollType:"Persuasion check (Siog)",
-   breakdown:"d20 roll + modifier (logged total 36)",
-   session:"Jul 30 · Flame & Shadow",
+   total:"49",
+   rollType:"custom (roll) · Siog",
+   breakdown:"1d100 [49] + mod (+0) = 49",
+   session:"Sep 15 · Flame & Shadow 060 · Death Becomes Her",
    campaign:"Flame & Shadow",
-   date:"Jul 30"
+   date:"Sep 15"
   },
   titles:[
    ["Velvet Voice","9 Persuasion checks including a 36 total on Jul 30"],
@@ -457,18 +459,18 @@ flame:{
   skill:"Perception",skillN:4,
   max:"38",maxRoll:"Tara · Custom 9d8 · Mar 26",
   topD20Roll:{
-   total:"24",
-   rollType:"d20-based roll (Natural 20)",
-   breakdown:"d20 roll (20) + modifier (+4)",
-   session:"Mar 26 · Flame & Shadow",
+   total:"29",
+   rollType:"int (save) · Tara",
+   breakdown:"1d20 (20) + mod (+9) = 29",
+   session:"Jul 16 · Flame & Shadow 057 · Channel Surfing",
    campaign:"Flame & Shadow",
-   date:"Mar 26"
+   date:"Jul 16"
   },
   topTotalRoll:{
    total:"38",
-   rollType:"Custom 9d8 roll (Tara)",
-   breakdown:"9d8 dice roll + modifier (logged total 38)",
-   session:"Mar 26 · Flame & Shadow",
+   rollType:"custom (roll) · Tara",
+   breakdown:"9d8 [3, 5, 4, 3, 7, 7, 2, 5, 2] + mod (+0) = 38",
+   session:"Mar 26 · Flame & Shadow 053 · Bloodfang Clan",
    campaign:"Flame & Shadow",
    date:"Mar 26"
   },
@@ -486,18 +488,18 @@ flame:{
   skill:"Persuasion",skillN:18,
   max:"56",maxRoll:"Guldan · Weird 10d10 damage · Jul 30",
   topD20Roll:{
-   total:"25",
-   rollType:"d20-based roll (Guldan)",
-   breakdown:"d20 roll (19) + modifier (+6)",
-   session:"Jul 30 · Flame & Shadow",
+   total:"31",
+   rollType:"Persuasion (check) · Guldan",
+   breakdown:"1d20 (20) + mod (+11) = 31",
+   session:"Dec 4 · Flame & Shadow 061 · Turning the Tide",
    campaign:"Flame & Shadow",
-   date:"Jul 30"
+   date:"Dec 4"
   },
   topTotalRoll:{
    total:"56",
-   rollType:"Weird (10d10) damage roll (Guldan)",
-   breakdown:"10d10 dice roll + modifier (logged total 56)",
-   session:"Jul 30 · Flame & Shadow",
+   rollType:"Weird (damage) · Guldan",
+   breakdown:"10d10 [8, 3, 1, 9, 10, 3, 2, 6, 7, 7] + mod (+0) = 56",
+   session:"Jul 30 · Flame & Shadow 058 · Late Night Special",
    campaign:"Flame & Shadow",
    date:"Jul 30"
   },
@@ -515,18 +517,18 @@ flame:{
   skill:"Stealth",skillN:9,
   max:"38",maxRoll:"Dud · Custom 8d8 · Mar 26",
   topD20Roll:{
-   total:"23",
-   rollType:"d20-based roll (Dud)",
-   breakdown:"d20 roll (18) + modifier (+5)",
-   session:"Mar 26 · Flame & Shadow",
+   total:"36",
+   rollType:"SLEIGHT OF HAND (check) · Dud",
+   breakdown:"1d20 (19) + mod (+17) = 36",
+   session:"Aug 30 · Flame & Shadow 059 · Memory",
    campaign:"Flame & Shadow",
-   date:"Mar 26"
+   date:"Aug 30"
   },
   topTotalRoll:{
    total:"38",
-   rollType:"Custom 8d8 roll (Dud)",
-   breakdown:"8d8 dice roll + modifier (logged total 38)",
-   session:"Mar 26 · Flame & Shadow",
+   rollType:"custom (roll) · Dud",
+   breakdown:"8d8 [4, 4, 2, 7, 1, 4, 8, 8] + mod (+0) = 38",
+   session:"Mar 26 · Flame & Shadow 053 · Bloodfang Clan",
    campaign:"Flame & Shadow",
    date:"Mar 26"
   },
@@ -544,18 +546,18 @@ flame:{
   skill:"Investigation",skillN:4,
   max:"37",maxRoll:"Ecthelion · Fireball 9d6 damage · Jun 16",
   topD20Roll:{
-   total:"22",
-   rollType:"d20-based roll (Ecthelion)",
-   breakdown:"d20 roll (17) + modifier (+5)",
-   session:"Jun 16 · Flame & Shadow",
+   total:"30",
+   rollType:"Arcana (check) · Ecthelion",
+   breakdown:"1d20 (19) + mod (+11) = 30",
+   session:"Dec 4 · Flame & Shadow 061 · Turning the Tide",
    campaign:"Flame & Shadow",
-   date:"Jun 16"
+   date:"Dec 4"
   },
   topTotalRoll:{
    total:"37",
-   rollType:"Fireball (9d6) damage roll (Ecthelion)",
-   breakdown:"9d6 dice roll + modifier (logged total 37)",
-   session:"Jun 16 · Flame & Shadow",
+   rollType:"Fireball (damage) · Ecthelion",
+   breakdown:"9d6 [5, 3, 4, 6, 1, 3, 6, 6, 3] + mod (+0) = 37",
+   session:"Jun 16 · Flame & Shadow 056 · Deadliest Match",
    campaign:"Flame & Shadow",
    date:"Jun 16"
   },
@@ -573,18 +575,18 @@ flame:{
   skill:"Persuasion",skillN:3,
   max:"41",maxRoll:"Brawin · Custom 8d8 · Mar 10",
   topD20Roll:{
-   total:"24",
-   rollType:"d20-based roll (Brawin)",
-   breakdown:"d20 roll (19) + modifier (+5)",
-   session:"Mar 10 · Flame & Shadow",
+   total:"32",
+   rollType:"Battleaxe, +1 (to hit) · Branwin",
+   breakdown:"1d20 (20) + mod (+12) = 32",
+   session:"Jul 16 · Flame & Shadow 057 · Channel Surfing",
    campaign:"Flame & Shadow",
-   date:"Mar 10"
+   date:"Jul 16"
   },
   topTotalRoll:{
    total:"41",
-   rollType:"Custom 8d8 roll (Brawin)",
-   breakdown:"8d8 dice roll + modifier (logged total 41)",
-   session:"Mar 10 · Flame & Shadow",
+   rollType:"custom (roll) · Branwin",
+   breakdown:"8d8 [5, 1, 6, 8, 7, 4, 4, 6] + mod (+0) = 41",
+   session:"Mar 10 · Flame & Shadow 052 · Turbo Rodeo",
    campaign:"Flame & Shadow",
    date:"Mar 10"
   },
@@ -876,6 +878,7 @@ const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|avif)$/i;
 const discoveredImages = { star: null, flame: null };
 const loadingImages = { star: null, flame: null };
 let collageTimer = null;
+let collageCenterTimer = null;
 let collagePaused = false;
 let collageGroup = null;
 let collageQueue = [];
@@ -959,14 +962,23 @@ function stopCollage(){
     clearInterval(collageTimer);
     collageTimer = null;
   }
+  if(collageCenterTimer){
+    clearInterval(collageCenterTimer);
+    collageCenterTimer = null;
+  }
 }
+
+const CENTER_SLOT_INDEX = 4;
 
 function spawnCollageTile(stage, group, slotIdx){
   const entry = nextCollageImage(group);
   if(!entry) return;
-  const slot = COLLAGE_SLOTS[slotIdx % COLLAGE_SLOTS.length];
+  const resolvedIdx = slotIdx % COLLAGE_SLOTS.length;
+  const isCenter = resolvedIdx === CENTER_SLOT_INDEX;
+  const slot = COLLAGE_SLOTS[resolvedIdx];
   const tile = document.createElement('div');
-  tile.className = 'collage-tile';
+  tile.className = 'collage-tile' + (isCenter ? ' center-tile' : '');
+  tile.dataset.slot = String(resolvedIdx);
   tile.style.left = slot.left;
   tile.style.top = slot.top;
   tile.style.width = slot.width;
@@ -1005,13 +1017,23 @@ function spawnCollageTile(stage, group, slotIdx){
   }, { once: true });
   tile.appendChild(img);
 
-  // Keep DOM lean: fade out oldest when more than 5 tiles are present
-  const existing = Array.from(stage.querySelectorAll('.collage-tile'));
-  if(existing.length >= 5){
-    const oldest = existing[0];
-    oldest.classList.remove('visible');
-    oldest.classList.add('leaving');
-    setTimeout(()=>{ if(oldest.parentNode) oldest.remove(); }, 1850);
+  if(isCenter){
+    // Smoothly fade out any existing center tile
+    const prevCenter = Array.from(stage.querySelectorAll('.collage-tile.center-tile'));
+    prevCenter.forEach(old => {
+      old.classList.remove('visible');
+      old.classList.add('leaving');
+      setTimeout(()=>{ if(old.parentNode) old.remove(); }, 1000);
+    });
+  } else {
+    // Keep outer tiles lean: fade out oldest outer tile when more than 4 are present
+    const outerExisting = Array.from(stage.querySelectorAll('.collage-tile:not(.center-tile)'));
+    if(outerExisting.length >= 4){
+      const oldest = outerExisting[0];
+      oldest.classList.remove('visible');
+      oldest.classList.add('leaving');
+      setTimeout(()=>{ if(oldest.parentNode) oldest.remove(); }, 1850);
+    }
   }
 
   stage.appendChild(tile);
@@ -1053,18 +1075,30 @@ function startCollage(forceReshuffle){
     if(forceReshuffle || !liveStage.querySelector('.collage-tile')){
       liveStage.innerHTML = "";
       collageQueue = shuffleArray(list);
-      const initialCount = Math.min(4, list.length);
-      for(let i = 0; i < initialCount; i++){
-        spawnCollageTile(liveStage, groupAtStart, collageSlotIdx++);
+      const outerCount = Math.min(4, list.length);
+      for(let i = 0; i < outerCount; i++){
+        spawnCollageTile(liveStage, groupAtStart, i);
+      }
+      if(list.length > 0){
+        spawnCollageTile(liveStage, groupAtStart, CENTER_SLOT_INDEX);
       }
     }
 
     if(!collagePaused){
+      // Outer corner photos rotate every 5.2s
       collageTimer = setInterval(()=>{
         const s = document.getElementById('collageStage');
         if(!s || collagePaused || activeGroup !== groupAtStart) return;
-        spawnCollageTile(s, groupAtStart, collageSlotIdx++);
+        spawnCollageTile(s, groupAtStart, collageSlotIdx % 4);
+        collageSlotIdx++;
       }, 5200);
+
+      // Center hero photo changes quicker (every 2.8s) with smooth fade in/out
+      collageCenterTimer = setInterval(()=>{
+        const s = document.getElementById('collageStage');
+        if(!s || collagePaused || activeGroup !== groupAtStart) return;
+        spawnCollageTile(s, groupAtStart, CENTER_SLOT_INDEX);
+      }, 2800);
     }
   });
 }
@@ -1354,9 +1388,28 @@ function build(){
  slides.push(slide("YOUR PERSONAL SCORECARD",`<h2>Your chaos<br>in numbers.</h2>`,`<div class="metric-grid">${metric(who.nat20,"natural 20s")}${metric(who.nat1,"natural 1s")}${metric(fmt(who.damage),"damage rolled")}${metric(fmt(who.healing),"healing rolled")}${metric(who.attacks,"attacks")}${metric(who.checks,"checks")}${metric(who.saves,"ordinary saves")}${metric(who.adv??"—","advantage tags")}</div><p class="note">Natural counts are raw single-d20 faces. Advantage tags are only shown where the log contained them.</p>`));
  const weaponLine=who.weaponN?`<div class="callout"><div class="smallcaps">Most-used attack · ${who.weaponN} recorded attacks</div><div class="big blue">${who.weapon}</div><h3>${who.weaponCharacter||who.shortChars}</h3><div class="choice-campaign">${who.weaponCampaign||d.campaigns[0]}</div></div>`:`<div class="callout"><div class="smallcaps">Signature attack</div><h3>No attack roll recorded</h3><p>No weapon or attack action can be named from this player's logged rolls.</p></div>`;
  slides.push(slide("YOUR SIGNATURE MOVES",`<h2>Weapon<br>of choice.</h2>`,`<div class="artrow">${weaponArt()}<div><p class="lede">Your most-used recorded attack.</p></div></div>${weaponLine}<div class="callout"><div class="smallcaps">Most-used skill</div><h3>${who.skill}</h3><p>${who.skillN} recorded checks</p></div>`));
+function formatSessionLine(rec){
+ const camp = rec.campaign || 'Unknown';
+ let sess = (rec.session || '').trim();
+ const dt = (rec.date || '').trim();
+ // Strip leading date if session looks like "Nov 23 · Lumina" or "Jul 30 · Flame & Shadow"
+ sess = sess.replace(/^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s*·\s*/i, '');
+ sess = sess.replace(/^Session\s*·\s*/i, '');
+ const isGeneric = !sess || sess.toLowerCase() === camp.toLowerCase() || /^(?:Starpunks|False Dawn|Dust Runners|Flame & Shadow)$/i.test(sess);
+ const dtFmt = dt.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\b/g, (_, m, d) => {
+  const n = Number(d);
+  const suf = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : (n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th');
+  return `${m} ${n}${suf}`;
+ });
+ if(isGeneric){
+  const label = dtFmt ? `${camp} (${dtFmt})` : camp;
+  return `<b>Session:</b> ${label}`;
+ }
+ return `<b>Session:</b> ${sess}${dtFmt ? ` (${dtFmt})` : ''}`;
+}
  const d20Rec = who.topD20Roll;
  const totRec = who.topTotalRoll;
- slides.push(slide("YOUR PERSONAL RECORD",`<h2>Your biggest<br>recorded rolls.</h2>`,`<div class="callout"><div class="smallcaps">Highest d20-based roll · ${d20Rec.rollType}</div><div class="record">${d20Rec.total}</div><h3>${d20Rec.rollType} — ${d20Rec.breakdown}</h3><p><b>${d20Rec.session}</b> · Campaign: ${d20Rec.campaign} · Date: ${d20Rec.date}</p></div><div class="callout"><div class="smallcaps">Highest total roll (including damage) · ${totRec.rollType}</div><div class="record">${totRec.total}</div><h3>${totRec.rollType} — ${totRec.breakdown}</h3><p><b>${totRec.session}</b> · Campaign: ${totRec.campaign} · Date: ${totRec.date}</p></div>`));
+ slides.push(slide("YOUR PERSONAL RECORD",`<h2>Your biggest<br>recorded rolls.</h2>`,`<div class="callout"><div class="smallcaps">Highest d20-based roll · ${d20Rec.rollType}</div><div class="record">${d20Rec.total}</div><h3>${d20Rec.rollType} — ${d20Rec.breakdown}</h3><p>${formatSessionLine(d20Rec)}</p></div><div class="callout"><div class="smallcaps">Highest total roll (including damage) · ${totRec.rollType}</div><div class="record">${totRec.total}</div><h3>${totRec.rollType} — ${totRec.breakdown}</h3><p>${formatSessionLine(totRec)}</p></div>`));
  slides.push(slide("UNTIL NEXT TIME",`<h1>May your<br><span class="highlight">20s be natural.</span></h1>`,`<p class="lede">Your story continues. Your dice have already made their case.</p><div class="artrow">${dieArt()}<div><div class="pill">${d.name}</div><div class="pill">${campaignLine}</div><div class="pill">2026 Year in Review</div></div></div><div class="hint">Use the dots, arrows or a swipe to revisit the year.</div>`));
  slides.push(collageSlide(d));
  render();
