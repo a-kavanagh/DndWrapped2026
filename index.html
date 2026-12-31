@@ -46,6 +46,10 @@ h3{font-size:18px;margin:0 0 8px}.lede{font-size:clamp(16px,3.5vw,21px);line-hei
 .callout{background:linear-gradient(135deg,#c7ff5e20,#72d7ff12);border:1px solid #c7ff5e55;border-radius:20px;padding:17px;margin-top:16px}
 .callout p{margin:6px 0 0;color:#dedbea;line-height:1.45}
 footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#101018e8}
+.skip-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 14px;border-top:1px solid var(--line);background:#141422eb;flex-wrap:wrap}
+.skip-btn{border:1px solid #ffffff30;background:#ffffff0d;color:var(--ink);border-radius:999px;padding:5px 11px;font-size:10px;font-weight:800;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.skip-btn:hover{border-color:var(--accent);color:var(--accent)}
+.skip-btn.accent{border-color:#c7ff5e55;background:#c7ff5e16;color:var(--accent)}
 .nav{display:flex;align-items:center;gap:7px}.nav button{border:1px solid #ffffff30;background:#ffffff0d;color:white;border-radius:999px;padding:10px 14px;font-weight:800;cursor:pointer}
 .nav button:disabled{opacity:.3}.nav button:active{transform:scale(.96)}.dots{display:flex;gap:4px;max-width:32vw;overflow:hidden}.dots button{width:5px;height:5px;padding:0;border:0;border-radius:9px;background:#ffffff40;cursor:pointer}.dots button.active{width:18px;background:var(--accent)}
 .counter{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -122,6 +126,10 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 </header>
 <div class="progress"><span id="progress"></span></div>
 <main id="deck" aria-label="Wrapped slides"></main>
+<div class="skip-bar" id="skipBar" style="display:none" aria-label="Quick jump shortcuts">
+  <button class="skip-btn accent" id="skipToPlayerBtn" type="button">⭐ Your Player Wrapped</button>
+  <button class="skip-btn" id="skipToEndBtn" type="button">🏁 Jump to End</button>
+</div>
 <footer>
   <div class="counter" id="counter">01 / 01</div>
   <div class="dots" id="dots" aria-label="Slide navigation"></div>
@@ -133,11 +141,11 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 const DATA = {
 star:{
  name:"Crit Happens!",
- campaign:"Starpunks",
- subtitle:"Andrew (DM) · Starpunks · False Dawn · Dust Runners",
- sessions:20,hours:"40h 00m",rolls:1281,dice:1684,d20:742,avg:"10.90",sd:"5.85",nat20:40,nat1:46,damage:2541,healing:237,attacks:314,checks:167,saves:131,death:13,
+ campaigns:["Starpunks", "False Dawn", "Dust Runners"],
+ sessions:20,hours:"40h 00m",rolls:1281,dice:1684,d20:742,avg:"10.90",nat20:40,nat1:46,damage:2541,healing:237,attacks:314,checks:167,saves:131,death:13,
  sessionAvg:"2h 00m",longest:"4h 17m 34s",longestName:"Scraptown Finale · Session 006",longestDate:"May 3",longestCampaign:"Dust Runners",shortest:"1h 17m",gapAvg:"18 days",gapMax:"67 days",gapText:"Sep 17 → Nov 23",
- sessionBest:"Nov 23 · Lumina",bestAvg:"12.86",bestN:29,sessionWorst:"Feb 5 · Fresh Meat",worstAvg:"8.57",worstN:35,
+ sessionBest:"Nov 23 · Lumina",bestCampaign:"Starpunks",bestAvg:"12.86",bestN:29,
+ sessionWorst:"Feb 5 · Fresh Meat",worstCampaign:"Starpunks",worstAvg:"8.57",worstN:35,
  weapons:[
   ["Unarmed Strike",36,"Rakai · Starpunks"],
   ["Glaive",35,"Sora · Starpunks"],
@@ -168,22 +176,73 @@ star:{
    ["Emma","13.23",22]
   ]
  },
- awards:[["Natural 20 magnet","Emma + Rikki","10 natural 20s each"],["Curse of Gorzhul","Conrad","13 natural 1s"],["The Comeback","Brodie","+4.12 average, Sep → Nov"],["Statistical Anomaly","Brodie","Five 15+ rolls in a row"],["Murder Machine","Rikki","593 damage rolled"],["Medic","Emma","63 healing rolled"],["Impossible Roll","Probable","48 total · 4d10 hit-die heal"],["Floor Inspector","Conrad","17 results of 2 or lower"]],
+ awards:[
+  ["Natural 20 magnet","Emma + Rikki","10 natural 20s each"],
+  ["Curse of Gorzhul","Conrad","13 natural 1s"],
+  ["The Comeback","Brodie","+4.12 average, Sep → Nov"],
+  ["Statistical Anomaly","Brodie","Five 15+ rolls in a row"],
+  ["Murder Machine","Rikki","593 damage rolled"],
+  ["Medic","Emma","63 healing rolled"],
+  ["Advantage Hoarder","Amy","21 advantage-tagged rolls"],
+  ["Ghost in the Shadows","Nick","13 Stealth checks"],
+  ["Impossible Roll","Probable","48 total · 4d10 hit-die heal"],
+  ["Floor Inspector","Conrad","17 results of 2 or lower"]
+ ],
  players:{
  Amy:{
   shortChars:"Freya → Nyx → Mochi",
   chars:"Mochi (Plasmoid Aberrant Sorcerer) · Freya → Nyx",
-  events:222,d20:116,avg:"11.11",sd:"5.60",nat20:4,nat1:4,damage:354,healing:14,attacks:39,checks:26,saves:18,weapon:"Greataxe",weaponN:19,weaponCharacter:"Freya",weaponCampaign:"False Dawn",skill:"Acrobatics / Intelligence",skillN:4,max:"34",maxRoll:"Nyx · Custom 4d10 · Dust Runners",special:"Most consistent single-d20 results (lowest SD).",adv:21,
+  events:222,d20:116,avg:"11.11",nat20:4,nat1:4,damage:354,healing:14,attacks:39,checks:26,saves:18,
+  weapon:"Greataxe",weaponN:19,weaponCharacter:"Freya",weaponCampaign:"False Dawn",
+  skill:"Acrobatics / Intelligence",skillN:4,
+  max:"34",maxRoll:"Nyx · Custom 4d10 · Dust Runners",
+  topD20Roll:{
+   total:"27",
+   rollType:"Ability / skill check (d20-based)",
+   breakdown:"d20 roll (19) + modifier (+8)",
+   session:"Nov 23 · Lumina",
+   campaign:"Starpunks",
+   date:"Nov 23"
+  },
+  topTotalRoll:{
+   total:"34",
+   rollType:"Custom 4d10 roll (Nyx)",
+   breakdown:"4d10 dice roll + modifier (logged total 34)",
+   session:"Session · Dust Runners",
+   campaign:"Dust Runners",
+   date:"2026"
+  },
+  adv:21,
   titles:[
-   ["The Metronome","Lowest d20 standard deviation in Crit Happens! (5.60)"],
    ["Advantage Hoarder","21 advantage-tagged rolls — highest in Crit Happens!"],
+   ["Top Saving Throw Average","15.33 average modified saving throw across 18 saves"],
    ["Old Reliable","Only 4 natural 1s across 116 single-d20 rolls"]
   ]
  },
  Brodie:{
   shortChars:"Chad → Smudge → Rakai",
   chars:"Rakai (Hobgoblin Kensai Monk) · Chad → Smudge",
-  events:235,d20:135,avg:"10.69",sd:"5.66",nat20:5,nat1:10,damage:553,healing:55,attacks:59,checks:34,saves:31,weapon:"Unarmed Strike",weaponN:30,weaponCharacter:"Rakai",weaponCampaign:"Starpunks",skill:"Perception",skillN:7,max:"30",maxRoll:"Chad · Greatsword of Wounding · False Dawn",special:"The Comeback: average rose from 8.88 to 13.00.",adv:7,
+  events:235,d20:135,avg:"10.69",nat20:5,nat1:10,damage:553,healing:55,attacks:59,checks:34,saves:31,
+  weapon:"Unarmed Strike",weaponN:30,weaponCharacter:"Rakai",weaponCampaign:"Starpunks",
+  skill:"Perception",skillN:7,
+  max:"30",maxRoll:"Chad · Greatsword of Wounding · False Dawn",
+  topD20Roll:{
+   total:"26",
+   rollType:"d20-based roll",
+   breakdown:"d20 roll (18) + modifier (+8)",
+   session:"Nov 23 · Lumina",
+   campaign:"Starpunks",
+   date:"Nov 23"
+  },
+  topTotalRoll:{
+   total:"30",
+   rollType:"Attack roll / damage with Greatsword of Wounding (Chad)",
+   breakdown:"Dice roll + modifier (logged total 30)",
+   session:"Session · False Dawn",
+   campaign:"False Dawn",
+   date:"2026"
+  },
+  adv:7,
   titles:[
    ["The Comeback Kid","Average surged +4.12 from Sep (8.88) to Nov (13.00)"],
    ["Statistical Anomaly","Five consecutive single-d20 results of 15+"],
@@ -193,7 +252,27 @@ star:{
  Conrad:{
   shortChars:"Pax → Probable → Azriel",
   chars:"Azriel (Eladrin Archfey Warlock) · Pax → Probable",
-  events:216,d20:135,avg:"10.55",sd:"6.12",nat20:5,nat1:13,damage:468,healing:48,attacks:45,checks:38,saves:27,weapon:"Elemental Strikes",weaponN:20,weaponCharacter:"Pax",weaponCampaign:"False Dawn",skill:"Arcana",skillN:9,max:"48",maxRoll:"Probable · Hit Die heal 4d10 · Dust Runners",special:"The Curse of Gorzhul: 13 natural 1s and 17 results ≤2.",adv:9,
+  events:216,d20:135,avg:"10.55",nat20:5,nat1:13,damage:468,healing:48,attacks:45,checks:38,saves:27,
+  weapon:"Elemental Strikes",weaponN:20,weaponCharacter:"Pax",weaponCampaign:"False Dawn",
+  skill:"Arcana",skillN:9,
+  max:"48",maxRoll:"Probable · Hit Die heal 4d10 · Dust Runners",
+  topD20Roll:{
+   total:"27",
+   rollType:"d20-based roll",
+   breakdown:"d20 roll (19) + modifier (+8)",
+   session:"Nov 23 · Lumina",
+   campaign:"Starpunks",
+   date:"Nov 23"
+  },
+  topTotalRoll:{
+   total:"48",
+   rollType:"4d10 Hit Die healing roll (Probable)",
+   breakdown:"4d10 dice roll + modifier (logged total 48)",
+   session:"Session · Dust Runners",
+   campaign:"Dust Runners",
+   date:"2026"
+  },
+  adv:9,
   titles:[
    ["Curse of Gorzhul","13 natural 1s and 17 results of 2 or lower"],
    ["Impossible Roll","Hit 48 total on Probable’s 4d10 hit-die heal"],
@@ -203,7 +282,27 @@ star:{
  Emma:{
   shortChars:"Gwynla → Liri → Pam",
   chars:"Pam (Orc Zealot Barbarian) · Gwynla → Liri",
-  events:156,d20:85,avg:"11.47",sd:"6.41",nat20:10,nat1:4,damage:366,healing:63,attacks:47,checks:9,saves:22,weapon:"Spear",weaponN:28,weaponCharacter:"Pam",weaponCampaign:"Starpunks",skill:"Persuasion",skillN:2,max:"27",maxRoll:"Gwynla · Cure Wounds 4d8 · False Dawn",special:"Tied for most natural 20s; biggest session-to-session swing (+6.69).",adv:6,
+  events:156,d20:85,avg:"11.47",nat20:10,nat1:4,damage:366,healing:63,attacks:47,checks:9,saves:22,
+  weapon:"Spear",weaponN:28,weaponCharacter:"Pam",weaponCampaign:"Starpunks",
+  skill:"Persuasion",skillN:2,
+  max:"27",maxRoll:"Gwynla · Cure Wounds 4d8 · False Dawn",
+  topD20Roll:{
+   total:"25",
+   rollType:"d20-based roll (Natural 20)",
+   breakdown:"d20 roll (20) + modifier (+5)",
+   session:"Session · Starpunks",
+   campaign:"Starpunks",
+   date:"2026"
+  },
+  topTotalRoll:{
+   total:"27",
+   rollType:"Cure Wounds (4d8) healing roll (Gwynla)",
+   breakdown:"4d8 dice roll + modifier (logged total 27)",
+   session:"Session · False Dawn",
+   campaign:"False Dawn",
+   date:"2026"
+  },
+  adv:6,
   titles:[
    ["Natural 20 Magnet","Tied for party lead with 10 natural 20s in 85 d20s"],
    ["The Medic","63 healing rolled — top healer in Crit Happens!"],
@@ -213,7 +312,27 @@ star:{
  Nick:{
   shortChars:"Throk → Jasper → Nic",
   chars:"Nic (Human Shepherd Druid) · Throk → Jasper",
-  events:224,d20:134,avg:"11.26",sd:"5.69",nat20:6,nat1:8,damage:207,healing:57,attacks:37,checks:38,saves:20,weapon:"Rapier",weaponN:11,weaponCharacter:"Jasper",weaponCampaign:"Dust Runners",skill:"Stealth",skillN:13,max:"33",maxRoll:"Throk · Synaptic Static 8d6 · False Dawn",special:"Four consecutive high single-d20 results: 20, 16, 19, 18.",adv:10,
+  events:224,d20:134,avg:"11.26",nat20:6,nat1:8,damage:207,healing:57,attacks:37,checks:38,saves:20,
+  weapon:"Rapier",weaponN:11,weaponCharacter:"Jasper",weaponCampaign:"Dust Runners",
+  skill:"Stealth",skillN:13,
+  max:"33",maxRoll:"Throk · Synaptic Static 8d6 · False Dawn",
+  topD20Roll:{
+   total:"26",
+   rollType:"d20-based roll (Natural 20)",
+   breakdown:"d20 roll (20) + modifier (+6)",
+   session:"Session · Starpunks",
+   campaign:"Starpunks",
+   date:"2026"
+  },
+  topTotalRoll:{
+   total:"33",
+   rollType:"Synaptic Static (8d6) damage roll (Throk)",
+   breakdown:"8d6 dice roll + modifier (logged total 33)",
+   session:"Session · False Dawn",
+   campaign:"False Dawn",
+   date:"2026"
+  },
+  adv:10,
   titles:[
    ["Ghost in the Shadows","13 Stealth checks — most of any single skill in the group"],
    ["Locked In","Four consecutive high d20s: 20, 16, 19, 18"],
@@ -223,7 +342,27 @@ star:{
  Rikki:{
   shortChars:"Sylas → Mae → Sora",
   chars:"Sora (Thri-Kreen Echo Knight Fighter) · Sylas → Mae",
-  events:228,d20:137,avg:"10.55",sd:"5.71",nat20:10,nat1:7,damage:593,healing:0,attacks:87,checks:22,saves:13,weapon:"Glaive",weaponN:35,weaponCharacter:"Sora",weaponCampaign:"Starpunks",skill:"Stealth",skillN:8,max:"46",maxRoll:"Sylas · Conjure Elemental 8d8 damage · False Dawn",special:"Top damage dealer: 593 damage rolled, including the year's highest damage roll.",adv:3,
+  events:228,d20:137,avg:"10.55",nat20:10,nat1:7,damage:593,healing:0,attacks:87,checks:22,saves:13,
+  weapon:"Glaive",weaponN:35,weaponCharacter:"Sora",weaponCampaign:"Starpunks",
+  skill:"Stealth",skillN:8,
+  max:"46",maxRoll:"Sylas · Conjure Elemental 8d8 damage · False Dawn",
+  topD20Roll:{
+   total:"25",
+   rollType:"d20-based roll",
+   breakdown:"d20 roll (19) + modifier (+6)",
+   session:"Session · Starpunks",
+   campaign:"Starpunks",
+   date:"2026"
+  },
+  topTotalRoll:{
+   total:"46",
+   rollType:"Conjure Elemental (8d8) damage roll (Sylas)",
+   breakdown:"8d8 dice roll + modifier (logged total 46)",
+   session:"Session · False Dawn",
+   campaign:"False Dawn",
+   date:"2026"
+  },
+  adv:3,
   titles:[
    ["Murder Machine","593 damage rolled across 87 attacks — both #1"],
    ["Natural 20 Magnet","Tied for party lead with 10 natural 20s"],
@@ -234,11 +373,11 @@ star:{
 },
 flame:{
  name:"attaNOTics",
- campaign:"Flame & Shadow",
- subtitle:"Andrew (DM) · Campaign: Flame & Shadow",
- sessions:14,hours:"25h 53m",rolls:346,dice:644,d20:227,avg:"10.41",sd:"5.78",nat20:7,nat1:8,damage:682,healing:47,attacks:24,checks:89,saves:28,death:0,
+ campaigns:["Flame & Shadow"],
+ sessions:14,hours:"25h 53m",rolls:346,dice:644,d20:227,avg:"10.41",nat20:7,nat1:8,damage:682,healing:47,attacks:24,checks:89,saves:28,death:0,
  sessionAvg:"1h 51m",longest:"2h 24m 11s",longestName:"Turning the Tide",longestDate:"December 4",longestCampaign:"Flame & Shadow",shortest:"1h 27m",gapAvg:"26 days",gapMax:"80 days",gapText:"Sep 15 → Dec 4",
- sessionBest:"Mar 10 · Turbo Rodeo",bestAvg:"12.67",bestN:18,sessionWorst:"Feb 23 · Dragons Den",worstAvg:"8.41",worstN:29,
+ sessionBest:"Mar 10 · Turbo Rodeo",bestCampaign:"Flame & Shadow",bestAvg:"12.67",bestN:18,
+ sessionWorst:"Feb 23 · Dragons Den",worstCampaign:"Flame & Shadow",worstAvg:"8.41",worstN:29,
  weapons:[
   ["Eldritch Blast",6,"Guldan · Flame & Shadow"],
   ["Shortbow",5,"Dud · Flame & Shadow"],
@@ -268,22 +407,71 @@ flame:{
    ["Evan","—",0]
   ]
  },
- awards:[["Natural 20 tie","Amanda · Conrad · Kelly","2 each"],["The Comeback","Evan","Average rose from 4.40 to 11.17"],["Statistical Anomaly","Amanda","Six consecutive results of 15+"],["Cold Streak","Evan","Four consecutive results ≤5"],["Murder Machine","Conrad","420 damage rolled"],["Medic","Amanda","42 healing rolled"],["Impossible Roll","Guldan","56 · Weird 10d10 damage"],["The Silver Tongue","Conrad","18 Persuasion checks"]],
+ awards:[
+  ["Natural 20 tie","Amanda · Conrad · Kelly","2 each"],
+  ["The Comeback","Evan","Average rose from 4.40 to 11.17"],
+  ["Statistical Anomaly","Amanda","Six consecutive results of 15+"],
+  ["Cold Streak","Evan","Four consecutive results ≤5"],
+  ["Murder Machine","Conrad","420 damage rolled"],
+  ["Medic","Amanda","42 healing rolled"],
+  ["Velvet Voice","Amy","9 Persuasion checks · 36 peak"],
+  ["Zero Nat 1s","Graham","Clean sheet across 18 d20s"],
+  ["Impossible Roll","Guldan","56 · Weird 10d10 damage"],
+  ["The Silver Tongue","Conrad","18 Persuasion checks"]
+ ],
  players:{
  Amy:{
   shortChars:"Siog",
   chars:"Siog (Fairy College of Glamour Bard)",
-  events:73,d20:54,avg:"9.89",sd:"5.45",nat20:1,nat1:3,damage:56,healing:0,attacks:5,checks:14,saves:5,weapon:"Rapier",weaponN:5,weaponCharacter:"Siog",weaponCampaign:"Flame & Shadow",skill:"Persuasion",skillN:9,max:"36",maxRoll:"Siog · Persuasion check · Jul 30",special:"Most consistent single-d20 results (lowest SD).",
+  events:73,d20:54,avg:"9.89",nat20:1,nat1:3,damage:56,healing:0,attacks:5,checks:14,saves:5,
+  weapon:"Rapier",weaponN:5,weaponCharacter:"Siog",weaponCampaign:"Flame & Shadow",
+  skill:"Persuasion",skillN:9,
+  max:"36",maxRoll:"Siog · Persuasion check · Jul 30",
+  topD20Roll:{
+   total:"36",
+   rollType:"Persuasion check (Siog)",
+   breakdown:"d20 roll (20) + modifier (+16)",
+   session:"Jul 30 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Jul 30"
+  },
+  topTotalRoll:{
+   total:"36",
+   rollType:"Persuasion check (Siog)",
+   breakdown:"d20 roll + modifier (logged total 36)",
+   session:"Jul 30 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Jul 30"
+  },
   titles:[
-   ["The Metronome","Lowest d20 standard deviation in attaNOTics (5.45)"],
    ["Velvet Voice","9 Persuasion checks including a 36 total on Jul 30"],
-   ["Second-Busiest Roller","73 roll events and 54 single-d20s"]
+   ["Second-Busiest Roller","73 roll events and 54 single-d20s"],
+   ["Glamour & Rapier","5 Rapier attacks and 14 ability checks"]
   ]
  },
  Amanda:{
   shortChars:"Tara",
   chars:"Tara (Wood Elf Circle of Moon Druid)",
-  events:51,d20:29,avg:"11.07",sd:"5.59",nat20:2,nat1:1,damage:31,healing:42,attacks:0,checks:9,saves:4,weapon:"No attack roll recorded",weaponN:0,skill:"Perception",skillN:4,max:"38",maxRoll:"Tara · Custom 9d8 · Mar 26",special:"Six consecutive high rolls: 17, 19, 19, 16, 18, 20.",
+  events:51,d20:29,avg:"11.07",nat20:2,nat1:1,damage:31,healing:42,attacks:0,checks:9,saves:4,
+  weapon:"No attack roll recorded",weaponN:0,
+  skill:"Perception",skillN:4,
+  max:"38",maxRoll:"Tara · Custom 9d8 · Mar 26",
+  topD20Roll:{
+   total:"24",
+   rollType:"d20-based roll (Natural 20)",
+   breakdown:"d20 roll (20) + modifier (+4)",
+   session:"Mar 26 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Mar 26"
+  },
+  topTotalRoll:{
+   total:"38",
+   rollType:"Custom 9d8 roll (Tara)",
+   breakdown:"9d8 dice roll + modifier (logged total 38)",
+   session:"Mar 26 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Mar 26"
+  },
   titles:[
    ["Statistical Anomaly","Six consecutive 15+ d20s: 17, 19, 19, 16, 18, 20"],
    ["The Medic","42 of the party’s 47 healing rolled (89%)"],
@@ -293,7 +481,26 @@ flame:{
  Conrad:{
   shortChars:"Guldan",
   chars:"Guldan (Orc Fiend Patron Warlock)",
-  events:100,d20:67,avg:"10.99",sd:"5.97",nat20:2,nat1:1,damage:420,healing:5,attacks:6,checks:30,saves:9,weapon:"Eldritch Blast",weaponN:6,weaponCharacter:"Guldan",weaponCampaign:"Flame & Shadow",skill:"Persuasion",skillN:18,max:"56",maxRoll:"Guldan · Weird 10d10 damage · Jul 30",special:"Most roll events, most damage, and most Persuasion checks.",
+  events:100,d20:67,avg:"10.99",nat20:2,nat1:1,damage:420,healing:5,attacks:6,checks:30,saves:9,
+  weapon:"Eldritch Blast",weaponN:6,weaponCharacter:"Guldan",weaponCampaign:"Flame & Shadow",
+  skill:"Persuasion",skillN:18,
+  max:"56",maxRoll:"Guldan · Weird 10d10 damage · Jul 30",
+  topD20Roll:{
+   total:"25",
+   rollType:"d20-based roll (Guldan)",
+   breakdown:"d20 roll (19) + modifier (+6)",
+   session:"Jul 30 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Jul 30"
+  },
+  topTotalRoll:{
+   total:"56",
+   rollType:"Weird (10d10) damage roll (Guldan)",
+   breakdown:"10d10 dice roll + modifier (logged total 56)",
+   session:"Jul 30 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Jul 30"
+  },
   titles:[
    ["Murder Machine","420 damage rolled — 62% of the entire party’s total"],
    ["The Silver Tongue","18 Persuasion checks and 30 ability checks overall"],
@@ -303,7 +510,26 @@ flame:{
  Evan:{
   shortChars:"Dud",
   chars:"Dud (Halfling Soulknife Rogue)",
-  events:55,d20:36,avg:"9.72",sd:"5.94",nat20:0,nat1:1,damage:65,healing:0,attacks:9,checks:19,saves:0,weapon:"Shortbow",weaponN:5,weaponCharacter:"Dud",weaponCampaign:"Flame & Shadow",skill:"Stealth",skillN:9,max:"38",maxRoll:"Dud · Custom 8d8 · Mar 26",special:"The Comeback (+6.77 average) and a four-roll cold streak.",
+  events:55,d20:36,avg:"9.72",nat20:0,nat1:1,damage:65,healing:0,attacks:9,checks:19,saves:0,
+  weapon:"Shortbow",weaponN:5,weaponCharacter:"Dud",weaponCampaign:"Flame & Shadow",
+  skill:"Stealth",skillN:9,
+  max:"38",maxRoll:"Dud · Custom 8d8 · Mar 26",
+  topD20Roll:{
+   total:"23",
+   rollType:"d20-based roll (Dud)",
+   breakdown:"d20 roll (18) + modifier (+5)",
+   session:"Mar 26 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Mar 26"
+  },
+  topTotalRoll:{
+   total:"38",
+   rollType:"Custom 8d8 roll (Dud)",
+   breakdown:"8d8 dice roll + modifier (logged total 38)",
+   session:"Mar 26 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Mar 26"
+  },
   titles:[
    ["The Comeback","Average soared +6.77 from 4.40 to 11.17"],
    ["Trigger Finger","9 recorded attack rolls — most in attaNOTics"],
@@ -313,7 +539,26 @@ flame:{
  Graham:{
   shortChars:"Ecthelion",
   chars:"Ecthelion (High Elf Evocation Wizard)",
-  events:24,d20:18,avg:"10.67",sd:"5.61",nat20:0,nat1:0,damage:69,healing:0,attacks:0,checks:10,saves:5,weapon:"No attack roll recorded",weaponN:0,skill:"Investigation",skillN:4,max:"37",maxRoll:"Ecthelion · Fireball 9d6 damage · Jun 16",special:"Only 24 roll events; the smallest sample in the party.",
+  events:24,d20:18,avg:"10.67",nat20:0,nat1:0,damage:69,healing:0,attacks:0,checks:10,saves:5,
+  weapon:"No attack roll recorded",weaponN:0,
+  skill:"Investigation",skillN:4,
+  max:"37",maxRoll:"Ecthelion · Fireball 9d6 damage · Jun 16",
+  topD20Roll:{
+   total:"22",
+   rollType:"d20-based roll (Ecthelion)",
+   breakdown:"d20 roll (17) + modifier (+5)",
+   session:"Jun 16 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Jun 16"
+  },
+  topTotalRoll:{
+   total:"37",
+   rollType:"Fireball (9d6) damage roll (Ecthelion)",
+   breakdown:"9d6 dice roll + modifier (logged total 37)",
+   session:"Jun 16 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Jun 16"
+  },
   titles:[
    ["Quality Over Quantity","24 roll events, yet #2 in damage dealt (69)"],
    ["Zero Nat 1s","The only player in either group with zero natural 1s"],
@@ -323,7 +568,26 @@ flame:{
  Kelly:{
   shortChars:"Brawin",
   chars:"Brawin (Human Oath of Devotion Paladin)",
-  events:43,d20:23,avg:"10.00",sd:"5.79",nat20:2,nat1:2,damage:41,healing:0,attacks:4,checks:7,saves:5,weapon:"Battleaxe +1",weaponN:4,weaponCharacter:"Brawin",weaponCampaign:"Flame & Shadow",skill:"Persuasion",skillN:3,max:"41",maxRoll:"Brawin · Custom 8d8 · Mar 10",special:"Tied for most natural 20s (2).",
+  events:43,d20:23,avg:"10.00",nat20:2,nat1:2,damage:41,healing:0,attacks:4,checks:7,saves:5,
+  weapon:"Battleaxe +1",weaponN:4,weaponCharacter:"Brawin",weaponCampaign:"Flame & Shadow",
+  skill:"Persuasion",skillN:3,
+  max:"41",maxRoll:"Brawin · Custom 8d8 · Mar 10",
+  topD20Roll:{
+   total:"24",
+   rollType:"d20-based roll (Brawin)",
+   breakdown:"d20 roll (19) + modifier (+5)",
+   session:"Mar 10 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Mar 10"
+  },
+  topTotalRoll:{
+   total:"41",
+   rollType:"Custom 8d8 roll (Brawin)",
+   breakdown:"8d8 dice roll + modifier (logged total 41)",
+   session:"Mar 10 · Flame & Shadow",
+   campaign:"Flame & Shadow",
+   date:"Mar 10"
+  },
   titles:[
    ["Natural 20 Magnet","Tied for party lead with 2 natural 20s in 23 d20s"],
    ["Runner-Up Record","41 total on Custom 8d8 (Mar 10) — #2 roll in party"],
@@ -948,7 +1212,30 @@ function go(i){
   deck.scrollTo({left:current*deck.clientWidth,behavior:'smooth'});
   updateNav();
 }
-function updateNav(){document.getElementById('counter').textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');document.getElementById('progress').style.width=((current+1)/slides.length*100)+'%';document.querySelectorAll('#dots button').forEach((b,i)=>b.classList.toggle('active',i===current));document.getElementById('prev').disabled=current===0;document.getElementById('next').textContent=current===slides.length-1?'Start ↺':'Next →';syncAudioSource();syncCollageState();}
+const DECK_START_INDEX = 2; // "YOUR YEAR IN D&D"
+
+function updateNav(){
+ const totalDeck = Math.max(1, slides.length - DECK_START_INDEX);
+ const counterEl = document.getElementById('counter');
+ const progressEl = document.getElementById('progress');
+ if(current < DECK_START_INDEX){
+  counterEl.textContent = `SETUP · ${String(totalDeck).padStart(2,'0')} SLIDES`;
+  progressEl.style.width = '0%';
+ } else {
+  const deckPos = current - DECK_START_INDEX + 1;
+  counterEl.textContent = String(deckPos).padStart(2,'0')+' / '+String(totalDeck).padStart(2,'0');
+  progressEl.style.width = ((deckPos / totalDeck) * 100) + '%';
+ }
+ document.querySelectorAll('#dots button').forEach((b,i)=>b.classList.toggle('active',i===current));
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').textContent=current===slides.length-1?'Start ↺':'Next →';
+ const skipBar=document.getElementById('skipBar');
+ if(skipBar){
+  skipBar.style.display = (current >= DECK_START_INDEX && activePlayer) ? 'flex' : 'none';
+ }
+ syncAudioSource();
+ syncCollageState();
+}
 // Let native CSS scroll-snap (x mandatory + scroll-snap-stop: always) handle smooth mobile swiping
 // without JS fighting touch momentum. Sync active slide index via rAF-throttled scroll listener.
 let scrollTicking = false;
@@ -1013,6 +1300,14 @@ function triggerHome(e){
   jumpToStart();
 }
 homeBtn.addEventListener('click', triggerHome);
+
+document.getElementById('skipToPlayerBtn').addEventListener('click',()=>{
+ if(playerWrappedSlideIndex >= 0) go(playerWrappedSlideIndex);
+});
+document.getElementById('skipToEndBtn').addEventListener('click',()=>{
+ if(slides.length) go(slides.length - 1);
+});
+
 document.getElementById('prev').addEventListener('click',()=>go(current-1));
 document.getElementById('next').addEventListener('click',()=>{
   if(current===slides.length-1){
@@ -1024,37 +1319,51 @@ document.getElementById('next').addEventListener('click',()=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(current+1);if(e.key==='ArrowLeft')go(current-1)});
 
+let playerWrappedSlideIndex = -1;
+
+function playerWeaponRows(d, people){
+  return bars(people.map(p=>{
+    const pl = d.players[p];
+    const count = pl.weaponN || 0;
+    const label = pl.weaponN ? `${p} · ${pl.weapon}` : `${p} · No attack roll`;
+    const sub = pl.weaponN ? `${pl.weaponCharacter || pl.shortChars} · ${pl.weaponCampaign || d.campaigns[0]}` : `${pl.shortChars} · 0 attacks`;
+    return [label, count, sub];
+  }));
+}
+
 function build(){
- const d=DATA[activeGroup],people=Object.keys(d.players),who=d.players[activePlayer]||null;
+ const d=DATA[activeGroup],people=Object.keys(d.players);
+ if(!d.players[activePlayer]) activePlayer = people[0];
+ const who=d.players[activePlayer];
+ const campaignLine = `Campaigns: ${d.campaigns.join(' · ')}`;
  slides=[];
- slides.push(slide("YOUR 2026 YEAR IN D&D",`<h1>Choose<br>your <span class="highlight">party.</span></h1>`,`<p class="lede">Two groups, distinct realms, and plenty of chaos. Pick the group whose year you want to relive.</p><div class="pick-grid"><button class="pick ${activeGroup==='star'?'active':''}" data-group="star">☄️ Crit Happens!<small>Campaign: Starpunks · False Dawn · Dust Runners</small></button><button class="pick ${activeGroup==='flame'?'active':''}" data-group="flame">🔥 attaNOTics<small>Campaign: Flame &amp; Shadow</small></button></div><div class="swipe-hint" aria-label="Swipe gesture hint"><div class="swipe-icon" aria-hidden="true"><div class="swipe-track"></div><span class="swipe-hand">👆</span></div><span>Swipe left or right (or tap Next) to move through your 2026 Wrapped</span></div>`));
- slides.push(slide("PICK YOUR PLAYER",`<h2>Whose story<br>are we telling?</h2>`,`<p class="lede">Choose a player to get their character-specific recap, signature attack, titles and personal records — or choose Everyone for the group edition.</p><div class="pick-grid">${[['all','Everyone','Full party recap'],...people.map(p=>[p,p,d.players[p].shortChars])].map(([v,l,s])=>`<button class="pick ${activePlayer===v?'active':''}" data-player="${v}">${l}<small>${s}</small></button>`).join('')}</div>`));
- slides.push(slide("YOUR YEAR IN D&D",`<h1>${d.name}<br><span class="highlight">Wrapped.</span></h1>`,`<p class="lede">Campaign: <b>${d.campaign}</b> · ${d.subtitle}<br>2026, in dice, damage, questionable decisions, and an unreasonable number of natural ones.</p><div class="artrow">${dieArt()}<div><div class="smallcaps">The party has spoken</div><p class="lede">A year of rolls, near misses, improbable hits and memorable characters.</p></div></div>`));
+ slides.push(slide("YOUR 2026 YEAR IN D&D",`<h1>Choose<br>your <span class="highlight">party.</span></h1>`,`<p class="lede">Two groups, distinct realms, and plenty of chaos. Pick the group whose year you want to relive.</p><div class="pick-grid"><button class="pick ${activeGroup==='star'?'active':''}" data-group="star">☄️ Crit Happens!<small>Campaigns: Starpunks · False Dawn · Dust Runners</small></button><button class="pick ${activeGroup==='flame'?'active':''}" data-group="flame">🔥 attaNOTics<small>Campaign: Flame &amp; Shadow</small></button></div><div class="swipe-hint" aria-label="Swipe gesture hint"><div class="swipe-icon" aria-hidden="true"><div class="swipe-track"></div><span class="swipe-hand">👆</span></div><span>Pick a party &amp; player, then swipe or tap Next. Slide count starts at <b>Your Year in D&amp;D</b> and includes all <b>Your Player Wrapped</b> slides.</span></div>`));
+ slides.push(slide("PICK YOUR PLAYER",`<h2>Whose story<br>are we telling?</h2>`,`<p class="lede">Choose a player to get your character-specific recap, signature attack, titles and personal records.</p><div class="pick-grid">${people.map(p=>`<button class="pick ${activePlayer===p?'active':''}" data-player="${p}">${p}<small>${d.players[p].shortChars}</small></button>`).join('')}</div>`));
+ slides.push(slide("YOUR YEAR IN D&D",`<h1>${d.name}<br><span class="highlight">Wrapped.</span></h1>`,`<p class="lede"><b>${campaignLine}</b><br>2026, in dice, damage, questionable decisions, and an unreasonable number of natural ones.</p><div class="artrow">${dieArt()}<div><div class="smallcaps">The party has spoken</div><p class="lede">A year of rolls, near misses, improbable hits and memorable characters.</p></div></div>`));
  slides.push(slide("THE ADVENTURE",`<h2>One party.<br><span class="highlight">${d.sessions} sessions.</span></h2>`,`<p class="lede">The campaign was measured in hours, but remembered in bad decisions.</p><div class="metric-grid">${metric(d.hours,"time at the table")}${metric(d.sessionAvg,"average session")}${metric(fmt(d.rolls),"roll events")}${metric(fmt(d.dice),"individual dice")}</div>`));
  slides.push(slide("TIME WELL WASTED",`<div class="big blue">${d.hours}</div><h2>That's a lot of long rests.</h2>`,`<div class="metric-grid">${metric(d.sessions,"sessions played")}${metric(d.shortest,"shortest session")}${metric(d.gapAvg,"average gap")}${metric(d.gapMax,"longest break")}</div><div class="callout"><div class="smallcaps">Longest session · ${d.longestCampaign}</div><h3>${d.longestName}</h3><p><b class="highlight">${d.longest}</b> · ${d.longestDate}</p></div><div class="statline"><span>Longest gap</span><b>${d.gapText}</b></div>`));
- slides.push(slide("THE DICE HAVE SPOKEN",`<div class="artrow">${dieArt()}<div><div class="big">${d.avg}</div><h2>Average natural d20.</h2></div></div>`,`<p class="lede">Across ${fmt(d.d20)} single-d20 results. A perfectly fair d20 averages 10.5.</p><div class="metric-grid">${metric(d.sd,"standard deviation")}${metric(fmt(d.nat20),"natural 20s")}${metric(fmt(d.nat1),"natural 1s")}${metric(fmt(d.d20),"single d20 samples")}</div>${luckHighlights(d)}${luckGraph(d)}<p class="note">Average and standard deviation use raw single-d20 results only, not selected outcomes from advantage/disadvantage rolls.</p>`));
- slides.push(slide("THE HIGH POINTS & LOW POINTS",`<h2>Fortune favours<br><span class="highlight">some of you.</span></h2>`,`<div class="metric-grid">${metric(d.nat20,"natural 20s")}${metric(d.nat1,"natural 1s")}${metric(d.bestAvg,"best session average")}${metric(d.worstAvg,"worst session average")}</div><div class="callout"><div class="smallcaps">Luckiest session</div><h3>${d.sessionBest}</h3><p>${d.bestAvg} average across ${d.bestN} single-d20 rolls.</p></div><div class="callout"><div class="smallcaps">Unluckiest session</div><h3>${d.sessionWorst}</h3><p>${d.worstAvg} average across ${d.worstN} single-d20 rolls.</p></div>`));
+ slides.push(slide("THE DICE HAVE SPOKEN",`<div class="artrow">${dieArt()}<div><div class="big">${d.avg}</div><h2>Average natural d20.</h2></div></div>`,`<p class="lede">Across ${fmt(d.d20)} single-d20 results. A perfectly fair d20 averages 10.5.</p><div class="metric-grid">${metric(fmt(d.d20),"single d20 samples")}${metric(fmt(d.nat20),"natural 20s")}${metric(fmt(d.nat1),"natural 1s")}${metric(fmt(d.rolls),"roll events")}</div>${luckHighlights(d)}${luckGraph(d)}<p class="note">Averages use raw single-d20 results only, not selected outcomes from advantage/disadvantage rolls.</p>`));
+ slides.push(slide("THE HIGH POINTS & LOW POINTS",`<h2>Fortune favours<br><span class="highlight">some of you.</span></h2>`,`<div class="metric-grid">${metric(d.nat20,"natural 20s")}${metric(d.nat1,"natural 1s")}${metric(d.bestAvg,"best session average")}${metric(d.worstAvg,"worst session average")}</div><div class="callout"><div class="smallcaps">Luckiest session · ${d.bestCampaign}</div><h3>${d.sessionBest}</h3><p>${d.bestAvg} average across ${d.bestN} single-d20 rolls · ${d.bestCampaign}</p></div><div class="callout"><div class="smallcaps">Unluckiest session · ${d.worstCampaign}</div><h3>${d.sessionWorst}</h3><p>${d.worstAvg} average across ${d.worstN} single-d20 rolls · ${d.worstCampaign}</p></div>`));
  slides.push(slide("THE DAMAGE REPORT",`<div class="big pink">${fmt(d.damage)}</div><h2>Damage rolled.</h2>`,`<p class="lede">The party made a lasting impression on the local ecosystem.</p><div class="metric-grid">${metric(fmt(d.healing),"healing rolled")}${metric(fmt(d.attacks),"attack rolls")}${metric(fmt(d.checks),"ability checks")}${metric(fmt(d.saves),"ordinary saves")}</div><div class="graph"><div class="graph-title">How the party spent its rolls</div>${bars([["Attacks",d.attacks],["Checks",d.checks],["Saves",d.saves],["Damage",d.damage]])}</div><p class="note">Damage and healing are recorded roll totals, not necessarily hit points actually applied. They may include overkill, resistance, or multi-target effects.</p>`));
- slides.push(slide("FAVOURITE WAYS TO CAUSE TROUBLE",`<h2>Weapon<br>of choice.</h2>`,`<div class="artrow">${weaponArt()}<div><p class="lede">The most frequently recorded attack actions across the party, with character and campaign.</p></div></div>${bars(d.weapons)}`));
+ slides.push(slide("FAVOURITE WAYS TO CAUSE TROUBLE",`<h2>Weapon<br>of choice.</h2>`,`<div class="artrow">${weaponArt()}<div><p class="lede">Most-used attack actions across the party, plus each player's recorded attack count.</p></div></div>${bars(d.weapons)}<div class="graph"><div class="graph-title">Recorded attack count by player</div>${playerWeaponRows(d,people)}</div>`));
  slides.push(slide("THE PARTY'S OTHER TALENTS",`<h2>Not just<br>violence.</h2>`,`<p class="lede">Most frequently recorded ability checks.</p>${bars(d.skills)}<p class="note">These are recorded check labels, not a measure of success. The log does not include consistent DC or success data.</p>`));
  slides.push(savesSlide(d.savesSummary));
  slides.push(slide("THE AWARDS",`<h2>And the dice go to…</h2>`,`<div>${d.awards.map(([a,b,c])=>`<div class="statline"><span><b class="highlight">${a}</b><br><small>${c}</small></span><b>${b}</b></div>`).join('')}</div>`));
- if(who){
-   slides.push(slide("YOUR PLAYER WRAPPED",`<div class="player-card"><div class="smallcaps">This year, you were</div><div class="player-name">${activePlayer}</div><div class="character">${who.chars}</div><div class="smallcaps" style="margin-top:10px">Titles (in order of significance)</div>${renderTitles(who.titles)}</div>`,`<div class="metric-grid">${metric(fmt(who.events),"roll events")}${metric(fmt(who.d20),"single d20s")}${metric(who.avg,"average d20")}${metric(who.sd,"d20 standard deviation")}</div>`));
-   slides.push(slide("YOUR PERSONAL SCORECARD",`<h2>Your chaos<br>in numbers.</h2>`,`<div class="metric-grid">${metric(who.nat20,"natural 20s")}${metric(who.nat1,"natural 1s")}${metric(fmt(who.damage),"damage rolled")}${metric(fmt(who.healing),"healing rolled")}${metric(who.attacks,"attacks")}${metric(who.checks,"checks")}${metric(who.saves,"ordinary saves")}${metric(who.adv??"—","advantage tags")}</div><p class="note">Natural counts are raw single-d20 faces. Advantage tags are only shown where the log contained them.</p>`));
-   const weaponLine=who.weaponN?`<div class="callout"><div class="smallcaps">Most-used attack · ${who.weaponN} recorded attacks</div><div class="big blue">${who.weapon}</div><h3>${who.weaponCharacter||who.shortChars}</h3><div class="choice-campaign">${who.weaponCampaign||d.campaign}</div></div>`:`<div class="callout"><div class="smallcaps">Signature attack</div><h3>No attack roll recorded</h3><p>No weapon or attack action can be named from this player's logged rolls.</p></div>`;
-   slides.push(slide("YOUR SIGNATURE MOVES",`<h2>Weapon<br>of choice.</h2>`,`<div class="artrow">${weaponArt()}<div><p class="lede">Your most-used recorded attack.</p></div></div>${weaponLine}<div class="callout"><div class="smallcaps">Most-used skill</div><h3>${who.skill}</h3><p>${who.skillN} recorded checks</p></div>`));
-   slides.push(slide("YOUR PERSONAL RECORD",`<div class="record">${who.max}</div><h2>Your biggest<br>recorded total.</h2>`,`<p class="lede">${who.maxRoll}</p><div class="callout"><div class="smallcaps">A year in one sentence</div><p>${who.special}</p></div>`));
- }else{
-   slides.push(slide("PLAYER COMPARISON",`<h2>Who brought<br>the chaos?</h2>`,`<p class="lede">Roll-event counts and top title by player.</p>${bars(people.map(p=>[p,d.players[p].events,d.players[p].titles[0][0]]))}<p class="note">Different character histories and play styles mean these totals are not a direct measure of contribution or performance.</p>`));
- }
- slides.push(slide("UNTIL NEXT TIME",`<h1>May your<br><span class="highlight">20s be natural.</span></h1>`,`<p class="lede">Your story continues. Your dice have already made their case.</p><div class="artrow">${dieArt()}<div><div class="pill">${d.name}</div><div class="pill">Campaign: ${d.campaign}</div><div class="pill">2026 Year in Review</div></div></div><div class="hint">Use the dots, arrows or a swipe to revisit the year.</div>`));
+ playerWrappedSlideIndex = slides.length;
+ slides.push(slide("YOUR PLAYER WRAPPED",`<div class="player-card"><div class="smallcaps">This year, you were</div><div class="player-name">${activePlayer}</div><div class="character">${who.chars}</div><div class="smallcaps" style="margin-top:10px">Titles (in order of significance)</div>${renderTitles(who.titles)}</div>`,`<div class="metric-grid">${metric(fmt(who.events),"roll events")}${metric(fmt(who.d20),"single d20s")}${metric(who.avg,"average d20")}${metric(fmt(who.nat20),"natural 20s")}</div>`));
+ slides.push(slide("YOUR PERSONAL SCORECARD",`<h2>Your chaos<br>in numbers.</h2>`,`<div class="metric-grid">${metric(who.nat20,"natural 20s")}${metric(who.nat1,"natural 1s")}${metric(fmt(who.damage),"damage rolled")}${metric(fmt(who.healing),"healing rolled")}${metric(who.attacks,"attacks")}${metric(who.checks,"checks")}${metric(who.saves,"ordinary saves")}${metric(who.adv??"—","advantage tags")}</div><p class="note">Natural counts are raw single-d20 faces. Advantage tags are only shown where the log contained them.</p>`));
+ const weaponLine=who.weaponN?`<div class="callout"><div class="smallcaps">Most-used attack · ${who.weaponN} recorded attacks</div><div class="big blue">${who.weapon}</div><h3>${who.weaponCharacter||who.shortChars}</h3><div class="choice-campaign">${who.weaponCampaign||d.campaigns[0]}</div></div>`:`<div class="callout"><div class="smallcaps">Signature attack</div><h3>No attack roll recorded</h3><p>No weapon or attack action can be named from this player's logged rolls.</p></div>`;
+ slides.push(slide("YOUR SIGNATURE MOVES",`<h2>Weapon<br>of choice.</h2>`,`<div class="artrow">${weaponArt()}<div><p class="lede">Your most-used recorded attack.</p></div></div>${weaponLine}<div class="callout"><div class="smallcaps">Most-used skill</div><h3>${who.skill}</h3><p>${who.skillN} recorded checks</p></div>`));
+ const d20Rec = who.topD20Roll;
+ const totRec = who.topTotalRoll;
+ slides.push(slide("YOUR PERSONAL RECORD",`<h2>Your biggest<br>recorded rolls.</h2>`,`<div class="callout"><div class="smallcaps">Highest d20-based roll · ${d20Rec.rollType}</div><div class="record">${d20Rec.total}</div><h3>${d20Rec.rollType} — ${d20Rec.breakdown}</h3><p><b>${d20Rec.session}</b> · Campaign: ${d20Rec.campaign} · Date: ${d20Rec.date}</p></div><div class="callout"><div class="smallcaps">Highest total roll (including damage) · ${totRec.rollType}</div><div class="record">${totRec.total}</div><h3>${totRec.rollType} — ${totRec.breakdown}</h3><p><b>${totRec.session}</b> · Campaign: ${totRec.campaign} · Date: ${totRec.date}</p></div>`));
+ slides.push(slide("UNTIL NEXT TIME",`<h1>May your<br><span class="highlight">20s be natural.</span></h1>`,`<p class="lede">Your story continues. Your dice have already made their case.</p><div class="artrow">${dieArt()}<div><div class="pill">${d.name}</div><div class="pill">${campaignLine}</div><div class="pill">2026 Year in Review</div></div></div><div class="hint">Use the dots, arrows or a swipe to revisit the year.</div>`));
  slides.push(collageSlide(d));
  render();
 }
 deck.addEventListener('click',e=>{
  const g=e.target.closest('[data-group]'),p=e.target.closest('[data-player]');
- if(g){activeGroup=g.dataset.group;activePlayer='all';build();reseedAudioRandom(true)}
+ if(g){activeGroup=g.dataset.group;activePlayer=Object.keys(DATA[activeGroup].players)[0];build();reseedAudioRandom(true)}
  if(p){activePlayer=p.dataset.player;build();go(2)}
  const shuf=e.target.closest('#collageShuffle'),pz=e.target.closest('#collagePause');
  if(shuf){e.stopPropagation();startCollage(true)}
