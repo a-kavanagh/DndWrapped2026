@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101018">
+<title>D&D Wrapped 2026</title>
+<style>
+:root{--bg:#101018;--panel:#1b1b29;--ink:#f7f4ff;--muted:#aaa7bd;--accent:#c7ff5e;--pink:#ff6e9f;--blue:#72d7ff;--gold:#ffc96b;--line:#ffffff20}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{overflow:hidden}.app{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 75% 10%,#34234b 0,transparent 40%),radial-gradient(ellipse at 5% 90%,#1a3440 0,transparent 40%),var(--bg)}
+header{z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:#101018d9;backdrop-filter:blur(16px)}
+.brand{font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}.brand small{color:var(--accent)}
+.audio-ctl{display:flex;align-items:center;gap:8px;min-width:0}
+.track-label{font-size:10px;color:var(--muted);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw;display:none}
+.mute-btn{border:1px solid #ffffff30;background:#ffffff0d;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.06em;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mute-btn:hover{border-color:var(--accent)}
+.mute-btn.on{border-color:#c7ff5e66;background:#c7ff5e18;color:var(--accent)}
+.progress{height:3px;background:#ffffff16}.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+main{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;display:flex;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}.slide{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:22px 20px 30px;position:relative}
+.inner{width:min(760px,100%);margin:auto;animation:rise .45s ease both}@keyframes rise{from{opacity:.2;transform:translateY(16px)}to{opacity:1;transform:none}}
+.kicker{color:var(--accent);font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px}
+h1{font-size:clamp(44px,10vw,88px);line-height:.91;letter-spacing:-.07em;margin:0 0 18px;font-weight:950}
+h2{font-size:clamp(30px,7vw,58px);line-height:.96;letter-spacing:-.055em;margin:0 0 20px;font-weight:950}
+h3{font-size:18px;margin:0 0 8px}.lede{font-size:clamp(16px,3.5vw,21px);line-height:1.45;color:#e0ddec;max-width:620px}
+.big{font-size:clamp(54px,13vw,104px);line-height:.9;font-weight:950;letter-spacing:-.07em;color:var(--accent);font-variant-numeric:tabular-nums}
+.big.pink{color:var(--pink)}.big.blue{color:var(--blue)}.big.gold{color:var(--gold)}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.metric{background:#ffffff0c;border:1px solid var(--line);border-radius:18px;padding:15px;min-width:0}
+.metric strong{display:block;font-size:clamp(23px,6vw,40px);line-height:1;font-weight:950;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.metric span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em;margin-top:8px;font-weight:800}
+.pill{display:inline-block;border:1px solid #ffffff30;border-radius:999px;padding:7px 11px;font-size:11px;color:#ddd8eb;margin:4px 4px 0 0}
+.highlight{color:var(--accent)}.pinktxt{color:var(--pink)}.bluetxt{color:var(--blue)}.goldtxt{color:var(--gold)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.luck-card{border-radius:18px;padding:15px;border:1px solid var(--line);background:#ffffff0a}
+.luck-card.lucky{border-color:#c7ff5e55;background:linear-gradient(135deg,#c7ff5e18,#ffffff06)}
+.luck-card.unlucky{border-color:#ff6e9f55;background:linear-gradient(135deg,#ff6e9f18,#ffffff06)}
+.luck-card h3{margin:6px 0 4px;font-size:20px}
+.luck-card p{margin:0;color:var(--muted);font-size:12px}
+.statline{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.statline span:first-child{color:var(--muted)}.statline b{text-align:right}
+.barlist{display:grid;gap:13px;margin-top:18px}.barrow{display:grid;grid-template-columns:minmax(115px,1.25fr) 2fr 42px;gap:10px;align-items:center;font-size:12px}.barrow-label{line-height:1.25}.barrow-label small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.bar{height:10px;border-radius:20px;background:#ffffff16;overflow:hidden}.bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--blue),var(--accent))}.barrow b{text-align:right;font-variant-numeric:tabular-nums}
+.callout{background:linear-gradient(135deg,#c7ff5e20,#72d7ff12);border:1px solid #c7ff5e55;border-radius:20px;padding:17px;margin-top:16px}
+.callout p{margin:6px 0 0;color:#dedbea;line-height:1.45}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#101018e8}
+.nav{display:flex;align-items:center;gap:7px}.nav button{border:1px solid #ffffff30;background:#ffffff0d;color:white;border-radius:999px;padding:10px 14px;font-weight:800;cursor:pointer}
+.nav button:disabled{opacity:.3}.nav button:active{transform:scale(.96)}.dots{display:flex;gap:4px;max-width:32vw;overflow:hidden}.dots button{width:5px;height:5px;padding:0;border:0;border-radius:9px;background:#ffffff40;cursor:pointer}.dots button.active{width:18px;background:var(--accent)}
+.counter{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-size:11px;color:var(--muted);margin-top:20px}.note{font-size:11px;line-height:1.45;color:#9692a8;margin-top:14px}
+.player-card{border-radius:24px;padding:20px;background:linear-gradient(145deg,#ffffff14,#ffffff05);border:1px solid #ffffff28}
+.player-name{font-size:clamp(36px,9vw,68px);font-weight:950;letter-spacing:-.06em;line-height:.95}
+.character{color:var(--accent);font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:9px 0 12px}
+.titles{display:flex;flex-direction:column;gap:7px;margin:14px 0 6px}
+.title-badge{display:flex;align-items:baseline;gap:10px;padding:9px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff1c}
+.title-rank{font-size:10px;font-weight:900;color:var(--gold);letter-spacing:.12em;flex:none}
+.title-text{font-size:13px;font-weight:800;color:var(--ink)}
+.title-sub{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:1px}
+.record{font-size:clamp(36px,9vw,70px);font-weight:950;color:var(--gold);letter-spacing:-.06em;line-height:1}
+.smallcaps{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:900}
+.pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:20px}
+.pick{border:1px solid #ffffff30;background:#ffffff0c;color:var(--ink);border-radius:16px;padding:14px 12px;text-align:left;font-weight:850;font-size:15px;min-height:58px;cursor:pointer}
+.pick small{display:block;color:var(--muted);font-size:10px;font-weight:650;margin-top:4px}.pick.active{border-color:var(--accent);background:#c7ff5e18;box-shadow:inset 0 0 0 1px #c7ff5e55}
+.artrow{display:flex;align-items:center;gap:18px;margin:14px 0}.dice-svg{width:clamp(94px,27vw,160px);height:auto;flex:none;filter:drop-shadow(0 10px 22px #0008)}
+.weapon-svg{width:clamp(100px,30vw,170px);height:130px;flex:none;overflow:visible}
+.graph{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:18px;background:#ffffff08}
+.graph-title{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);font-weight:900;margin-bottom:10px}
+.spark{width:100%;height:auto;display:block}.legend{display:flex;gap:14px;font-size:10px;color:var(--muted);margin-top:8px}
+.dualbar{display:grid;gap:10px}.dualrow{display:grid;grid-template-columns:82px 1fr 38px;gap:8px;align-items:center;font-size:11px}.dualrow .track{height:8px;border-radius:9px;background:#ffffff16;position:relative;overflow:hidden}.dualrow .fill{height:100%;border-radius:9px;background:var(--blue)}.dualrow .fair{position:absolute;left:50%;top:-2px;height:12px;width:2px;background:var(--gold);z-index:2}
+.choice-campaign{font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.08em;text-transform:uppercase}
+@media(min-width:700px){header{padding-left:28px;padding-right:28px}.track-label{display:inline}.slide{padding:34px}.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.metric{padding:19px}.pick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.split{grid-template-columns:1fr}}
+@media(max-width:380px){.brand{font-size:10px}.slide{padding:17px 16px 23px}.metric{padding:12px}.nav button{padding:9px 11px}.barrow{grid-template-columns:100px 1fr 34px;gap:7px}.pick{padding:12px 10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">D&D Wrapped <small>’26</small></div>
+  <div class="audio-ctl">
+    <span class="track-label" id="trackLabel">Audio · Add MP3s to activate</span>
+    <button class="mute-btn on" id="muteBtn" aria-label="Toggle background music" aria-pressed="true">🔊 Mute</button>
+  </div>
+</header>
+<div class="progress"><span id="progress"></span></div>
+<main id="deck" aria-label="Wrapped slides"></main>
+<footer>
+  <div class="counter" id="counter">01 / 01</div>
+  <div class="dots" id="dots" aria-label="Slide navigation"></div>
+  <div class="nav"><button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">Next →</button></div>
+</footer>
+</div>
+<audio id="bgAudio" loop preload="none"></audio>
+<script>
+const DATA = {
+star:{
+ name:"Crit Happens!",
+ campaign:"Starpunks",
+ subtitle:"Andrew (DM) · Starpunks · False Dawn · Dust Runners",
+ sessions:20,hours:"40h 00m",rolls:1281,dice:1684,d20:742,avg:"10.90",sd:"5.85",nat20:40,nat1:46,damage:2541,healing:237,attacks:314,checks:167,saves:131,death:13,
+ sessionAvg:"2h 00m",longest:"4h 17m 34s",longestName:"Scraptown Finale · Session 006",longestDate:"May 3",longestCampaign:"Dust Runners",shortest:"1h 17m",gapAvg:"18 days",gapMax:"67 days",gapText:"Sep 17 → Nov 23",
+ sessionBest:"Nov 23 · Lumina",bestAvg:"12.86",bestN:29,sessionWorst:"Feb 5 · Fresh Meat",worstAvg:"8.57",worstN:35,
+ weapons:[
+  ["Unarmed Strike",36,"Rakai · Starpunks"],
+  ["Glaive",35,"Sora · Starpunks"],
+  ["Palm Pistol",30,"Starpunks Crew · Starpunks"],
+  ["Spear",28,"Pam · Starpunks"],
+  ["Elemental Strikes",20,"Pax · False Dawn"],
+  ["Eldritch Blast",19,"Azriel · False Dawn / Starpunks"]
+ ],
+ skills:[["Perception",30],["Stealth",27],["Arcana",16],["Athletics",16],["Persuasion",13]],
+ savesSummary:{
+  attempted:144,
+  note:"Plus 13 Death-labelled saves, tracked separately from ordinary saves.",
+  highlights:[
+   "Most tested: Dexterity — 65 saves (45.1%).",
+   "Second most tested: Strength — 19 saves (13.2%).",
+   "Least tested: Wisdom and Intelligence — 10 each.",
+   "Total: 131 ordinary saves plus 13 Death-labelled saves."
+  ],
+  highestAvg:"Amy — 15.33",
+  mostSaves:"Brodie — 31",
+  caveat:"Individual ability-by-player cross-tabulation isn't included in the summary data.",
+  averages:[
+   ["Amy","15.33",18],
+   ["Brodie","14.48",31],
+   ["Rikki","14.23",13],
+   ["Nick","13.75",20],
+   ["Conrad","13.52",27],
+   ["Emma","13.23",22]
+  ]
+ },
+ awards:[["Natural 20 magnet","Emma + Rikki","10 natural 20s each"],["Curse of Gorzhul","Conrad","13 natural 1s"],["The Comeback","Brodie","+4.12 average, Sep → Nov"],["Statistical Anomaly","Brodie","Five 15+ rolls in a row"],["Murder Machine","Rikki","593 damage rolled"],["Medic","Emma","63 healing rolled"],["Impossible Roll","Probable","48 total · 4d10 hit-die heal"],["Floor Inspector","Conrad","17 results of 2 or lower"]],
+ players:{
+ Amy:{
+  shortChars:"Freya → Nyx → Mochi",
+  chars:"Mochi (Plasmoid Aberrant Sorcerer) · Freya → Nyx",
+  events:222,d20:116,avg:"11.11",sd:"5.60",nat20:4,nat1:4,damage:354,healing:14,attacks:39,checks:26,saves:18,weapon:"Greataxe",weaponN:19,weaponCharacter:"Freya",weaponCampaign:"False Dawn",skill:"Acrobatics / Intelligence",skillN:4,max:"34",maxRoll:"Nyx · Custom 4d10 · Dust Runners",special:"Most consistent single-d20 results (lowest SD).",adv:21,
+  titles:[
+   ["The Metronome","Lowest d20 standard deviation in Crit Happens! (5.60)"],
+   ["Advantage Hoarder","21 advantage-tagged rolls — highest in Crit Happens!"],
+   ["Old Reliable","Only 4 natural 1s across 116 single-d20 rolls"]
+  ]
+ },
+ Brodie:{
+  shortChars:"Chad → Smudge → Rakai",
+  chars:"Rakai (Hobgoblin Kensai Monk) · Chad → Smudge",
+  events:235,d20:135,avg:"10.69",sd:"5.66",nat20:5,nat1:10,damage:553,healing:55,attacks:59,checks:34,saves:31,weapon:"Unarmed Strike",weaponN:30,weaponCharacter:"Rakai",weaponCampaign:"Starpunks",skill:"Perception",skillN:7,max:"30",maxRoll:"Chad · Greatsword of Wounding · False Dawn",special:"The Comeback: average rose from 8.88 to 13.00.",adv:7,
+  titles:[
+   ["The Comeback Kid","Average surged +4.12 from Sep (8.88) to Nov (13.00)"],
+   ["Statistical Anomaly","Five consecutive single-d20 results of 15+"],
+   ["The Workhorse","235 roll events and 31 saving throws — both party highs"]
+  ]
+ },
+ Conrad:{
+  shortChars:"Pax → Probable → Azriel",
+  chars:"Azriel (Eladrin Archfey Warlock) · Pax → Probable",
+  events:216,d20:135,avg:"10.55",sd:"6.12",nat20:5,nat1:13,damage:468,healing:48,attacks:45,checks:38,saves:27,weapon:"Elemental Strikes",weaponN:20,weaponCharacter:"Pax",weaponCampaign:"False Dawn",skill:"Arcana",skillN:9,max:"48",maxRoll:"Probable · Hit Die heal 4d10 · Dust Runners",special:"The Curse of Gorzhul: 13 natural 1s and 17 results ≤2.",adv:9,
+  titles:[
+   ["Curse of Gorzhul","13 natural 1s and 17 results of 2 or lower"],
+   ["Impossible Roll","Hit 48 total on Probable’s 4d10 hit-die heal"],
+   ["Lorekeeper","38 ability checks (tied #1) and 9 Arcana checks"]
+  ]
+ },
+ Emma:{
+  shortChars:"Gwynla → Liri → Pam",
+  chars:"Pam (Orc Zealot Barbarian) · Gwynla → Liri",
+  events:156,d20:85,avg:"11.47",sd:"6.41",nat20:10,nat1:4,damage:366,healing:63,attacks:47,checks:9,saves:22,weapon:"Spear",weaponN:28,weaponCharacter:"Pam",weaponCampaign:"Starpunks",skill:"Persuasion",skillN:2,max:"27",maxRoll:"Gwynla · Cure Wounds 4d8 · False Dawn",special:"Tied for most natural 20s; biggest session-to-session swing (+6.69).",adv:6,
+  titles:[
+   ["Natural 20 Magnet","Tied for party lead with 10 natural 20s in 85 d20s"],
+   ["The Medic","63 healing rolled — top healer in Crit Happens!"],
+   ["Hot Hand","Highest party d20 average (11.47) and +6.69 session swing"]
+  ]
+ },
+ Nick:{
+  shortChars:"Throk → Jasper → Nic",
+  chars:"Nic (Human Shepherd Druid) · Throk → Jasper",
+  events:224,d20:134,avg:"11.26",sd:"5.69",nat20:6,nat1:8,damage:207,healing:57,attacks:37,checks:38,saves:20,weapon:"Rapier",weaponN:11,weaponCharacter:"Jasper",weaponCampaign:"Dust Runners",skill:"Stealth",skillN:13,max:"33",maxRoll:"Throk · Synaptic Static 8d6 · False Dawn",special:"Four consecutive high single-d20 results: 20, 16, 19, 18.",adv:10,
+  titles:[
+   ["Ghost in the Shadows","13 Stealth checks — most of any single skill in the group"],
+   ["Locked In","Four consecutive high d20s: 20, 16, 19, 18"],
+   ["Field Support","57 healing rolled and 38 checks (tied #1)"]
+  ]
+ },
+ Rikki:{
+  shortChars:"Sylas → Mae → Sora",
+  chars:"Sora (Thri-Kreen Echo Knight Fighter) · Sylas → Mae",
+  events:228,d20:137,avg:"10.55",sd:"5.71",nat20:10,nat1:7,damage:593,healing:0,attacks:87,checks:22,saves:13,weapon:"Glaive",weaponN:35,weaponCharacter:"Sora",weaponCampaign:"Starpunks",skill:"Stealth",skillN:8,max:"46",maxRoll:"Sylas · Conjure Elemental 8d8 damage · False Dawn",special:"Top damage dealer: 593 damage rolled, including the year's highest damage roll.",adv:3,
+  titles:[
+   ["Murder Machine","593 damage rolled across 87 attacks — both #1"],
+   ["Natural 20 Magnet","Tied for party lead with 10 natural 20s"],
+   ["All Gas, No Brakes","0 healing rolled all year; pure offensive chaos"]
+  ]
+ }
+ }
+},
+flame:{
+ name:"attaNOTics",
+ campaign:"Flame & Shadow",
+ subtitle:"Andrew (DM) · Campaign: Flame & Shadow",
+ sessions:14,hours:"25h 53m",rolls:346,dice:644,d20:227,avg:"10.41",sd:"5.78",nat20:7,nat1:8,damage:682,healing:47,attacks:24,checks:89,saves:28,death:0,
+ sessionAvg:"1h 51m",longest:"2h 24m 11s",longestName:"Turning the Tide",longestDate:"December 4",longestCampaign:"Flame & Shadow",shortest:"1h 27m",gapAvg:"26 days",gapMax:"80 days",gapText:"Sep 15 → Dec 4",
+ sessionBest:"Mar 10 · Turbo Rodeo",bestAvg:"12.67",bestN:18,sessionWorst:"Feb 23 · Dragons Den",worstAvg:"8.41",worstN:29,
+ weapons:[
+  ["Eldritch Blast",6,"Guldan · Flame & Shadow"],
+  ["Shortbow",5,"Dud · Flame & Shadow"],
+  ["Rapier",5,"Siog · Flame & Shadow"],
+  ["Battleaxe +1",4,"Brawin · Flame & Shadow"],
+  ["Psychic Blades",2,"Dud · Flame & Shadow"]
+ ],
+ skills:[["Persuasion",33],["Perception",10],["Stealth",9],["Arcana",7],["Investigation",5]],
+ savesSummary:{
+  attempted:28,
+  note:"No Death-labelled saves recorded.",
+  highlights:[
+   "Most tested: Intelligence — 9 saves (32.1%).",
+   "Second most tested: Charisma — 6 saves (21.4%).",
+   "Least tested: Wisdom — none recorded.",
+   "No Death-labelled saves recorded."
+  ],
+  highestAvg:"Amanda — 24.00",
+  mostSaves:"Conrad — 9",
+  caveat:"Amanda's average is based on just four saves, so it's a particularly small sample.",
+  averages:[
+   ["Amanda","24.00",4],
+   ["Kelly","17.80",5],
+   ["Amy","16.00",5],
+   ["Graham","12.80",5],
+   ["Conrad","11.67",9],
+   ["Evan","—",0]
+  ]
+ },
+ awards:[["Natural 20 tie","Amanda · Conrad · Kelly","2 each"],["The Comeback","Evan","Average rose from 4.40 to 11.17"],["Statistical Anomaly","Amanda","Six consecutive results of 15+"],["Cold Streak","Evan","Four consecutive results ≤5"],["Murder Machine","Conrad","420 damage rolled"],["Medic","Amanda","42 healing rolled"],["Impossible Roll","Guldan","56 · Weird 10d10 damage"],["The Silver Tongue","Conrad","18 Persuasion checks"]],
+ players:{
+ Amy:{
+  shortChars:"Siog",
+  chars:"Siog (Fairy College of Glamour Bard)",
+  events:73,d20:54,avg:"9.89",sd:"5.45",nat20:1,nat1:3,damage:56,healing:0,attacks:5,checks:14,saves:5,weapon:"Rapier",weaponN:5,weaponCharacter:"Siog",weaponCampaign:"Flame & Shadow",skill:"Persuasion",skillN:9,max:"36",maxRoll:"Siog · Persuasion check · Jul 30",special:"Most consistent single-d20 results (lowest SD).",
+  titles:[
+   ["The Metronome","Lowest d20 standard deviation in attaNOTics (5.45)"],
+   ["Velvet Voice","9 Persuasion checks including a 36 total on Jul 30"],
+   ["Second-Busiest Roller","73 roll events and 54 single-d20s"]
+  ]
+ },
+ Amanda:{
+  shortChars:"Tara",
+  chars:"Tara (Wood Elf Circle of Moon Druid)",
+  events:51,d20:29,avg:"11.07",sd:"5.59",nat20:2,nat1:1,damage:31,healing:42,attacks:0,checks:9,saves:4,weapon:"No attack roll recorded",weaponN:0,skill:"Perception",skillN:4,max:"38",maxRoll:"Tara · Custom 9d8 · Mar 26",special:"Six consecutive high rolls: 17, 19, 19, 16, 18, 20.",
+  titles:[
+   ["Statistical Anomaly","Six consecutive 15+ d20s: 17, 19, 19, 16, 18, 20"],
+   ["The Medic","42 of the party’s 47 healing rolled (89%)"],
+   ["Party Ace","Highest d20 average (11.07) and tied #1 for natural 20s"]
+  ]
+ },
+ Conrad:{
+  shortChars:"Guldan",
+  chars:"Guldan (Orc Fiend Patron Warlock)",
+  events:100,d20:67,avg:"10.99",sd:"5.97",nat20:2,nat1:1,damage:420,healing:5,attacks:6,checks:30,saves:9,weapon:"Eldritch Blast",weaponN:6,weaponCharacter:"Guldan",weaponCampaign:"Flame & Shadow",skill:"Persuasion",skillN:18,max:"56",maxRoll:"Guldan · Weird 10d10 damage · Jul 30",special:"Most roll events, most damage, and most Persuasion checks.",
+  titles:[
+   ["Murder Machine","420 damage rolled — 62% of the entire party’s total"],
+   ["The Silver Tongue","18 Persuasion checks and 30 ability checks overall"],
+   ["Impossible Roll","56 total on Guldan’s Weird (10d10) + tied #1 nat 20s"]
+  ]
+ },
+ Evan:{
+  shortChars:"Dud",
+  chars:"Dud (Halfling Soulknife Rogue)",
+  events:55,d20:36,avg:"9.72",sd:"5.94",nat20:0,nat1:1,damage:65,healing:0,attacks:9,checks:19,saves:0,weapon:"Shortbow",weaponN:5,weaponCharacter:"Dud",weaponCampaign:"Flame & Shadow",skill:"Stealth",skillN:9,max:"38",maxRoll:"Dud · Custom 8d8 · Mar 26",special:"The Comeback (+6.77 average) and a four-roll cold streak.",
+  titles:[
+   ["The Comeback","Average soared +6.77 from 4.40 to 11.17"],
+   ["Trigger Finger","9 recorded attack rolls — most in attaNOTics"],
+   ["Cold Streak Survivor","Weathered four consecutive d20s of 5 or lower"]
+  ]
+ },
+ Graham:{
+  shortChars:"Ecthelion",
+  chars:"Ecthelion (High Elf Evocation Wizard)",
+  events:24,d20:18,avg:"10.67",sd:"5.61",nat20:0,nat1:0,damage:69,healing:0,attacks:0,checks:10,saves:5,weapon:"No attack roll recorded",weaponN:0,skill:"Investigation",skillN:4,max:"37",maxRoll:"Ecthelion · Fireball 9d6 damage · Jun 16",special:"Only 24 roll events; the smallest sample in the party.",
+  titles:[
+   ["Quality Over Quantity","24 roll events, yet #2 in damage dealt (69)"],
+   ["Zero Nat 1s","The only player in either group with zero natural 1s"],
+   ["Pyromancer","Peak roll of 37 on a 9d6 Fireball (Jun 16)"]
+  ]
+ },
+ Kelly:{
+  shortChars:"Brawin",
+  chars:"Brawin (Human Oath of Devotion Paladin)",
+  events:43,d20:23,avg:"10.00",sd:"5.79",nat20:2,nat1:2,damage:41,healing:0,attacks:4,checks:7,saves:5,weapon:"Battleaxe +1",weaponN:4,weaponCharacter:"Brawin",weaponCampaign:"Flame & Shadow",skill:"Persuasion",skillN:3,max:"41",maxRoll:"Brawin · Custom 8d8 · Mar 10",special:"Tied for most natural 20s (2).",
+  titles:[
+   ["Natural 20 Magnet","Tied for party lead with 2 natural 20s in 23 d20s"],
+   ["Runner-Up Record","41 total on Custom 8d8 (Mar 10) — #2 roll in party"],
+   ["Perfectly Balanced","Exact 10.00 d20 average with 2 nat 20s and 2 nat 1s"]
+  ]
+ }
+ }
+}
+};
+
+/* ---------- Simple MP3 Audio Player Hook ----------
+   Drop your MP3 URLs (e.g. GitHub raw links or local ./audio/*.mp3 files) into AUDIO_TRACKS below.
+   Example GitHub raw URL:
+   "https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/audio/starpunks.mp3"
+*/
+const AUDIO_FOLDERS = {
+  star: "file:///C:/Users/andre/Downloads/audio/star/",
+  flame: "file:///C:/Users/andre/Downloads/audio/flame/"
+};
+
+// Add your actual MP3 filenames inside each folder.
+// If there are fewer tracks than slides, they automatically cycle through the existing ones.
+const AUDIO_TRACKS = {
+  star: [
+    "Cyberpunk 2077 Combat Music.mp3",
+    // "track2.mp3"
+  ],
+  flame: [
+    "John Powell - Test Drive (From How To Train Your Dragon Music From The Motion Picture).mp3",
+    "Cullen Vance - Soldier, Poet, King.mp3"
+  ]
+};
+
+const bgAudio = document.getElementById('bgAudio');
+const trackLabel = document.getElementById('trackLabel');
+const muteBtn = document.getElementById('muteBtn');
+const TARGET_VOLUME = 0.45;
+const FADE_MS = 650;
+let audioMuted = false;
+let pendingRandomSeek = false;
+let fadeTimer = null;
+let currentTrackSrc = "";
+let trackPlanGroup = null;
+let trackPlanLen = 0;
+let trackPlanSlots = [];
+
+function resolveTrackSrc(group, entry){
+  if(!entry) return "";
+  if(/^(https?:|file:)/i.test(entry)) return entry;
+  return (AUDIO_FOLDERS[group] || "") + encodeURI(entry.replace(/^\/+/, ""));
+}
+
+// Build a slide-to-track plan that changes ~4 times across the deck (every 3–6 slides)
+function buildTrackPlan(group, totalSlides){
+  const list = AUDIO_TRACKS[group] || [];
+  trackPlanGroup = group;
+  trackPlanLen = totalSlides;
+  trackPlanSlots = [];
+  if(!list.length || !totalSlides) return;
+
+  const numSwitches = Math.min(4, Math.max(1, Math.floor((totalSlides - 1) / 3)));
+  const segmentSize = Math.max(3, Math.min(6, Math.round(totalSlides / (numSwitches + 1))));
+
+  let trackIdx = 0;
+  let slidesOnTrack = 0;
+  for(let i = 0; i < totalSlides; i++){
+    if(i > 0 && slidesOnTrack >= segmentSize && list.length > 1){
+      trackIdx = (trackIdx + 1) % list.length;
+      slidesOnTrack = 0;
+    }
+    trackPlanSlots.push(list[trackIdx]);
+    slidesOnTrack++;
+  }
+}
+
+function getSlideTrackSrc(group, slideIdx){
+  const total = slides.length || 1;
+  if(trackPlanGroup !== group || trackPlanLen !== total){
+    buildTrackPlan(group, total);
+  }
+  const entry = trackPlanSlots[slideIdx] || "";
+  return resolveTrackSrc(group, entry);
+}
+
+function seekRandomStart(){
+  if(pendingRandomSeek && Number.isFinite(bgAudio.duration) && bgAudio.duration > 2){
+    pendingRandomSeek = false;
+    // Leave a 1.5s buffer at the end so it doesn't immediately loop
+    bgAudio.currentTime = Math.random() * (bgAudio.duration - 1.5);
+  }
+}
+
+bgAudio.addEventListener('loadedmetadata', seekRandomStart);
+
+function fadeTo(targetVol, durationMs, onDone){
+  if(fadeTimer){
+    clearInterval(fadeTimer);
+    fadeTimer = null;
+  }
+  const startVol = bgAudio.volume;
+  const steps = Math.max(1, Math.round(durationMs / 40));
+  let step = 0;
+  fadeTimer = setInterval(()=>{
+    step++;
+    const t = Math.min(1, step / steps);
+    bgAudio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+    if(t >= 1){
+      clearInterval(fadeTimer);
+      fadeTimer = null;
+      if(onDone) onDone();
+    }
+  }, 40);
+}
+
+function loadAndFadeIn(src){
+  currentTrackSrc = src;
+  pendingRandomSeek = true;
+  bgAudio.src = src;
+  bgAudio.volume = 0;
+  if(bgAudio.readyState >= 1){
+    seekRandomStart();
+  }
+  if(!audioMuted){
+    bgAudio.play().then(()=>{
+      fadeTo(TARGET_VOLUME, FADE_MS);
+    }).catch(()=>{});
+  }
+}
+
+function syncAudioSource(){
+  const src = getSlideTrackSrc(activeGroup, current);
+  if(!src){
+    bgAudio.pause();
+    bgAudio.removeAttribute('src');
+    currentTrackSrc = "";
+    trackLabel.textContent = "Audio · Add filenames in AUDIO_TRACKS";
+    return;
+  }
+  const fileName = src.split('/').pop().replace(/\.[^.]+$/, '');
+  trackLabel.textContent = (activeGroup === 'star' ? "Crit Happens!" : "attaNOTics") + " · " + decodeURIComponent(fileName);
+
+  const changed = currentTrackSrc !== src;
+  if(changed){
+    if(currentTrackSrc && !bgAudio.paused && !audioMuted){
+      fadeTo(0, FADE_MS, ()=>{
+        loadAndFadeIn(src);
+      });
+    } else {
+      loadAndFadeIn(src);
+    }
+  } else if(!audioMuted && bgAudio.paused){
+    bgAudio.volume = 0;
+    bgAudio.play().then(()=>{
+      fadeTo(TARGET_VOLUME, FADE_MS);
+    }).catch(()=>{});
+  }
+}
+
+muteBtn.addEventListener('click', (e)=>{
+  e.stopPropagation();
+  audioMuted = !audioMuted;
+  muteBtn.setAttribute('aria-pressed', String(!audioMuted));
+  if(audioMuted){
+    muteBtn.textContent = '🔇 Unmute';
+    muteBtn.classList.remove('on');
+    fadeTo(0, 300, ()=>{ bgAudio.pause(); });
+  } else {
+    muteBtn.textContent = '🔊 Mute';
+    muteBtn.classList.add('on');
+    if(bgAudio.getAttribute('src')){
+      bgAudio.volume = 0;
+      bgAudio.play().then(()=>{ fadeTo(TARGET_VOLUME, FADE_MS); }).catch(()=>{});
+    }
+  }
+});
+
+/* ---------- Slides & UI ---------- */
+const deck=document.getElementById('deck');
+let slides=[],current=0,activeGroup='star',activePlayer='all';
+const fmt=n=>Number(n).toLocaleString('en-CA');
+function metric(n,l){return `<div class="metric"><strong>${n}</strong><span>${l}</span></div>`}
+function bars(rows){
+  const max=Math.max(1,...rows.map(x=>x[1]));
+  return `<div class="barlist">${rows.map(([n,v,sub])=>`<div class="barrow"><span class="barrow-label">${n}${sub?`<small>${sub}</small>`:''}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join('')}</div>`;
+}
+function savesSlide(s){
+  const rows = s.averages.map(([player, avg, count])=>`<div class="statline"><span>${player} <small>(${count} ${count===1?'save':'saves'})</small></span><b>${avg==='—'?'—':avg+' avg'}</b></div>`).join('');
+  return slide(
+    "SAVING THROWS",
+    `<div class="big blue">${fmt(s.attempted)}</div><h2>Saving throws<br>attempted.</h2>`,
+    `<p class="lede">${s.note}</p>
+     <div class="split">
+      <div class="luck-card lucky"><div class="smallcaps">🛡️ Highest average</div><h3 class="highlight">${s.highestAvg}</h3><p>Modified saving throw total</p></div>
+      <div class="luck-card"><div class="smallcaps">🧱 Most saves</div><h3 class="bluetxt">${s.mostSaves}</h3><p>Most saving throws rolled</p></div>
+     </div>
+     <div class="graph"><div class="graph-title">Average modified saving throw totals</div>${rows}</div>
+     <div class="callout"><div class="smallcaps">By ability</div>${s.highlights.map(line=>`<p>${line}</p>`).join('')}</div>
+     <p class="note">${s.caveat}</p>`
+  );
+}
+function slide(kicker,title,body=''){return `<section class="slide"><div class="inner"><div class="kicker">${kicker}</div>${title}${body}</div></section>`}
+function dieArt(){return `<svg class="dice-svg" viewBox="0 0 180 190" role="img" aria-label="Illustrated twenty-sided die"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c7ff5e"/><stop offset="1" stop-color="#72d7ff"/></linearGradient></defs><path d="M90 8 157 49 169 126 90 181 11 126 23 49Z" fill="#24283a" stroke="url(#dg)" stroke-width="4"/><path d="M90 8 90 181M23 49 157 49M11 126 169 126M23 49 90 103 157 49M11 126 90 103 169 126M90 8 90 103" fill="none" stroke="#ffffff65" stroke-width="2"/><path d="M90 8 157 49 90 103 23 49Z" fill="#c7ff5e18"/><text x="90" y="91" fill="#f7f4ff" font-size="38" font-weight="900" text-anchor="middle">20</text><text x="90" y="150" fill="#c7ff5e" font-size="18" font-weight="900" text-anchor="middle">D&amp;D</text></svg>`}
+function weaponArt(){return `<svg class="weapon-svg" viewBox="0 0 180 140" role="img" aria-label="Decorative crossed fantasy weapons"><path d="M34 12 47 18 137 112 128 124 24 27Z" fill="#c7ff5e"/><path d="m146 10 11 11-94 99-12-10Z" fill="#72d7ff"/><path d="m18 18 20-10 18 17-12 13Zm116 93 12-12 17 18-10 15Z" fill="#ffc96b"/><path d="m52 73 17-18M105 72l17 17" stroke="#101018" stroke-width="5" stroke-linecap="round"/><circle cx="90" cy="70" r="9" fill="#ff6e9f" stroke="#101018" stroke-width="3"/></svg>`}
+function luckHighlights(d){
+  const entries = Object.entries(d.players).map(([name,p])=>({name,avg:Number(p.avg)}));
+  const maxAvg = Math.max(...entries.map(x=>x.avg));
+  const minAvg = Math.min(...entries.map(x=>x.avg));
+  const luckiest = entries.filter(x=>x.avg===maxAvg).map(x=>x.name).join(' & ');
+  const unluckiest = entries.filter(x=>x.avg===minAvg).map(x=>x.name).join(' & ');
+  return `<div class="split">
+    <div class="luck-card lucky"><div class="smallcaps">🍀 Luckiest player</div><h3 class="highlight">${luckiest}</h3><p>${maxAvg.toFixed(2)} avg single d20</p></div>
+    <div class="luck-card unlucky"><div class="smallcaps">💀 Unluckiest player</div><h3 class="pinktxt">${unluckiest}</h3><p>${minAvg.toFixed(2)} avg single d20</p></div>
+  </div>`;
+}
+function luckGraph(d){
+ const people=Object.entries(d.players);
+ const vals=people.map(([name,p])=>({name,v:Number(p.avg)}));
+ const min=8,max=13.5,scale=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100));
+ return `<div class="graph"><div class="graph-title">Average single-d20 result by player · gold marker = fair 10.5</div><div class="dualbar">${vals.map(x=>`<div class="dualrow"><span>${x.name}</span><div class="track"><i class="fair"></i><div class="fill" style="width:${scale(x.v)}%"></div></div><b>${x.v.toFixed(2)}</b></div>`).join('')}</div><div class="legend"><span>— Recorded average</span><span style="color:var(--gold)">│ Fair d20 = 10.5</span></div></div>`
+}
+function renderTitles(titles){
+  if(!titles || !titles.length) return '';
+  return `<div class="titles">${titles.map(([t,sub],idx)=>`<div class="title-badge"><span class="title-rank">#${idx+1}</span><div class="title-text">${t}<span class="title-sub">${sub}</span></div></div>`).join('')}</div>`;
+}
+function render(){
+ deck.innerHTML=slides.join('');
+ deck.scrollLeft=0;current=0;
+ const dots=document.getElementById('dots');dots.innerHTML=slides.map((_,i)=>`<button aria-label="Go to slide ${i+1}" data-i="${i}" class="${i===0?'active':''}"></button>`).join('');
+ dots.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.i)));
+ updateNav();
+ syncAudioSource();
+}
+function go(i){
+  current = Math.max(0,Math.min(slides.length-1,i));
+  deck.scrollTo({left:current*deck.clientWidth,behavior:'smooth'});
+  updateNav();
+}
+function updateNav(){document.getElementById('counter').textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');document.getElementById('progress').style.width=((current+1)/slides.length*100)+'%';document.querySelectorAll('#dots button').forEach((b,i)=>b.classList.toggle('active',i===current));document.getElementById('prev').disabled=current===0;document.getElementById('next').textContent=current===slides.length-1?'Start ↺':'Next →';syncAudioSource();}
+deck.addEventListener('scroll',()=>{
+  const i=Math.round(deck.scrollLeft/deck.clientWidth);
+  if(i!==current){
+    current=i;
+    updateNav();
+  }
+},{passive:true});
+document.getElementById('prev').addEventListener('click',()=>go(current-1));
+document.getElementById('next').addEventListener('click',()=>go(current===slides.length-1?0:current+1));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(current+1);if(e.key==='ArrowLeft')go(current-1)});
+let touchX=0;deck.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].screenX},{passive:true});deck.addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-touchX;if(Math.abs(dx)>70)go(current+(dx<0?1:-1))},{passive:true});
+function build(){
+ const d=DATA[activeGroup],people=Object.keys(d.players),who=d.players[activePlayer]||null;
+ slides=[];
+ slides.push(slide("YOUR 2026 YEAR IN D&D",`<h1>Choose<br>your <span class="highlight">party.</span></h1>`,`<p class="lede">Two groups, distinct realms, and plenty of chaos. Pick the group whose year you want to relive.</p><div class="pick-grid"><button class="pick ${activeGroup==='star'?'active':''}" data-group="star">☄️ Crit Happens!<small>Campaign: Starpunks · False Dawn · Dust Runners</small></button><button class="pick ${activeGroup==='flame'?'active':''}" data-group="flame">🔥 attaNOTics<small>Campaign: Flame &amp; Shadow</small></button></div><div class="hint">Your choice shapes every slide that follows. Swipe or tap Next →</div>`));
+ slides.push(slide("PICK YOUR PLAYER",`<h2>Whose story<br>are we telling?</h2>`,`<p class="lede">Choose a player to get their character-specific recap, signature attack, titles and personal records — or choose Everyone for the group edition.</p><div class="pick-grid">${[['all','Everyone','Full party recap'],...people.map(p=>[p,p,d.players[p].shortChars])].map(([v,l,s])=>`<button class="pick ${activePlayer===v?'active':''}" data-player="${v}">${l}<small>${s}</small></button>`).join('')}</div>`));
+ slides.push(slide("YOUR YEAR IN D&D",`<h1>${d.name}<br><span class="highlight">Wrapped.</span></h1>`,`<p class="lede">Campaign: <b>${d.campaign}</b> · ${d.subtitle}<br>2026, in dice, damage, questionable decisions, and an unreasonable number of natural ones.</p><div class="artrow">${dieArt()}<div><div class="smallcaps">The party has spoken</div><p class="lede">A year of rolls, near misses, improbable hits and memorable characters.</p></div></div>`));
+ slides.push(slide("THE ADVENTURE",`<h2>One party.<br><span class="highlight">${d.sessions} sessions.</span></h2>`,`<p class="lede">The campaign was measured in hours, but remembered in bad decisions.</p><div class="metric-grid">${metric(d.hours,"time at the table")}${metric(d.sessionAvg,"average session")}${metric(fmt(d.rolls),"roll events")}${metric(fmt(d.dice),"individual dice")}</div>`));
+ slides.push(slide("TIME WELL WASTED",`<div class="big blue">${d.hours}</div><h2>That's a lot of long rests.</h2>`,`<div class="metric-grid">${metric(d.sessions,"sessions played")}${metric(d.shortest,"shortest session")}${metric(d.gapAvg,"average gap")}${metric(d.gapMax,"longest break")}</div><div class="callout"><div class="smallcaps">Longest session · ${d.longestCampaign}</div><h3>${d.longestName}</h3><p><b class="highlight">${d.longest}</b> · ${d.longestDate}</p></div><div class="statline"><span>Longest gap</span><b>${d.gapText}</b></div>`));
+ slides.push(slide("THE DICE HAVE SPOKEN",`<div class="artrow">${dieArt()}<div><div class="big">${d.avg}</div><h2>Average natural d20.</h2></div></div>`,`<p class="lede">Across ${fmt(d.d20)} single-d20 results. A perfectly fair d20 averages 10.5.</p><div class="metric-grid">${metric(d.sd,"standard deviation")}${metric(fmt(d.nat20),"natural 20s")}${metric(fmt(d.nat1),"natural 1s")}${metric(fmt(d.d20),"single d20 samples")}</div>${luckHighlights(d)}${luckGraph(d)}<p class="note">Average and standard deviation use raw single-d20 results only, not selected outcomes from advantage/disadvantage rolls.</p>`));
+ slides.push(slide("THE HIGH POINTS & LOW POINTS",`<h2>Fortune favours<br><span class="highlight">some of you.</span></h2>`,`<div class="metric-grid">${metric(d.nat20,"natural 20s")}${metric(d.nat1,"natural 1s")}${metric(d.bestAvg,"best session average")}${metric(d.worstAvg,"worst session average")}</div><div class="callout"><div class="smallcaps">Luckiest session</div><h3>${d.sessionBest}</h3><p>${d.bestAvg} average across ${d.bestN} single-d20 rolls.</p></div><div class="callout"><div class="smallcaps">Unluckiest session</div><h3>${d.sessionWorst}</h3><p>${d.worstAvg} average across ${d.worstN} single-d20 rolls.</p></div>`));
+ slides.push(slide("THE DAMAGE REPORT",`<div class="big pink">${fmt(d.damage)}</div><h2>Damage rolled.</h2>`,`<p class="lede">The party made a lasting impression on the local ecosystem.</p><div class="metric-grid">${metric(fmt(d.healing),"healing rolled")}${metric(fmt(d.attacks),"attack rolls")}${metric(fmt(d.checks),"ability checks")}${metric(fmt(d.saves),"ordinary saves")}</div><div class="graph"><div class="graph-title">How the party spent its rolls</div>${bars([["Attacks",d.attacks],["Checks",d.checks],["Saves",d.saves],["Damage",d.damage]])}</div><p class="note">Damage and healing are recorded roll totals, not necessarily hit points actually applied. They may include overkill, resistance, or multi-target effects.</p>`));
+ slides.push(slide("FAVOURITE WAYS TO CAUSE TROUBLE",`<h2>Weapon<br>of choice.</h2>`,`<div class="artrow">${weaponArt()}<div><p class="lede">The most frequently recorded attack actions across the party, with character and campaign.</p></div></div>${bars(d.weapons)}`));
+ slides.push(slide("THE PARTY'S OTHER TALENTS",`<h2>Not just<br>violence.</h2>`,`<p class="lede">Most frequently recorded ability checks.</p>${bars(d.skills)}<p class="note">These are recorded check labels, not a measure of success. The log does not include consistent DC or success data.</p>`));
+ slides.push(savesSlide(d.savesSummary));
+ slides.push(slide("THE AWARDS",`<h2>And the dice go to…</h2>`,`<div>${d.awards.map(([a,b,c])=>`<div class="statline"><span><b class="highlight">${a}</b><br><small>${c}</small></span><b>${b}</b></div>`).join('')}</div>`));
+ if(who){
+   slides.push(slide("YOUR PLAYER WRAPPED",`<div class="player-card"><div class="smallcaps">This year, you were</div><div class="player-name">${activePlayer}</div><div class="character">${who.chars}</div><div class="smallcaps" style="margin-top:10px">Titles (in order of significance)</div>${renderTitles(who.titles)}</div>`,`<div class="metric-grid">${metric(fmt(who.events),"roll events")}${metric(fmt(who.d20),"single d20s")}${metric(who.avg,"average d20")}${metric(who.sd,"d20 standard deviation")}</div>`));
+   slides.push(slide("YOUR PERSONAL SCORECARD",`<h2>Your chaos<br>in numbers.</h2>`,`<div class="metric-grid">${metric(who.nat20,"natural 20s")}${metric(who.nat1,"natural 1s")}${metric(fmt(who.damage),"damage rolled")}${metric(fmt(who.healing),"healing rolled")}${metric(who.attacks,"attacks")}${metric(who.checks,"checks")}${metric(who.saves,"ordinary saves")}${metric(who.adv??"—","advantage tags")}</div><p class="note">Natural counts are raw single-d20 faces. Advantage tags are only shown where the log contained them.</p>`));
+   const weaponLine=who.weaponN?`<div class="callout"><div class="smallcaps">Most-used attack · ${who.weaponN} recorded attacks</div><div class="big blue">${who.weapon}</div><h3>${who.weaponCharacter||who.shortChars}</h3><div class="choice-campaign">${who.weaponCampaign||d.campaign}</div></div>`:`<div class="callout"><div class="smallcaps">Signature attack</div><h3>No attack roll recorded</h3><p>No weapon or attack action can be named from this player's logged rolls.</p></div>`;
+   slides.push(slide("YOUR SIGNATURE MOVES",`<h2>Weapon<br>of choice.</h2>`,`<div class="artrow">${weaponArt()}<div><p class="lede">Your most-used recorded attack.</p></div></div>${weaponLine}<div class="callout"><div class="smallcaps">Most-used skill</div><h3>${who.skill}</h3><p>${who.skillN} recorded checks</p></div>`));
+   slides.push(slide("YOUR PERSONAL RECORD",`<div class="record">${who.max}</div><h2>Your biggest<br>recorded total.</h2>`,`<p class="lede">${who.maxRoll}</p><div class="callout"><div class="smallcaps">A year in one sentence</div><p>${who.special}</p></div>`));
+ }else{
+   slides.push(slide("PLAYER COMPARISON",`<h2>Who brought<br>the chaos?</h2>`,`<p class="lede">Roll-event counts and top title by player.</p>${bars(people.map(p=>[p,d.players[p].events,d.players[p].titles[0][0]]))}<p class="note">Different character histories and play styles mean these totals are not a direct measure of contribution or performance.</p>`));
+ }
+ slides.push(slide("UNTIL NEXT TIME",`<h1>May your<br><span class="highlight">20s be natural.</span></h1>`,`<p class="lede">Your story continues. Your dice have already made their case.</p><div class="artrow">${dieArt()}<div><div class="pill">${d.name}</div><div class="pill">Campaign: ${d.campaign}</div><div class="pill">2026 Year in Review</div></div></div><div class="hint">Use the dots, arrows or a swipe to revisit the year.</div>`));
+ render();
+}
+deck.addEventListener('click',e=>{
+ const g=e.target.closest('[data-group]'),p=e.target.closest('[data-player]');
+ if(g){activeGroup=g.dataset.group;activePlayer='all';build()}
+ if(p){activePlayer=p.dataset.player;build();go(2)}
+});
+build();
+</script>
+</body></html>
