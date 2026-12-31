@@ -91,6 +91,19 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .collage-caption{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;align-items:center}
 @media(min-width:700px){.collage-stage{height:clamp(340px,56dvh,500px)}}
 
+
+.swipe-hint{display:flex;align-items:center;gap:12px;margin-top:18px;padding:11px 14px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff1c;color:#dcd7ea;font-size:12px;font-weight:650}
+.swipe-icon{position:relative;width:44px;height:28px;flex:none;display:flex;align-items:center;justify-content:center}
+.swipe-track{width:34px;height:4px;border-radius:99px;background:#ffffff24;position:relative;overflow:hidden}
+.swipe-track::after{content:"";position:absolute;top:0;left:0;width:14px;height:100%;border-radius:99px;background:var(--accent);animation:swipeBar 1.8s ease-in-out infinite}
+.swipe-hand{position:absolute;font-size:16px;animation:swipeHand 1.8s ease-in-out infinite;filter:drop-shadow(0 2px 6px #0008)}
+@keyframes swipeHand{0%,100%{transform:translateX(8px);opacity:.9}50%{transform:translateX(-8px);opacity:1}}
+@keyframes swipeBar{0%,100%{transform:translateX(20px)}50%{transform:translateX(0)}}
+.jump-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.jump-btn{border:1px solid #ffffff30;background:#ffffff0d;color:var(--ink);border-radius:999px;padding:8px 13px;font-size:11px;font-weight:800;letter-spacing:.04em;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s,background .15s,color .15s}
+.jump-btn:hover{border-color:var(--accent);background:#c7ff5e18;color:var(--accent)}
+.jump-btn.primary{border-color:#c7ff5e55;background:#c7ff5e14;color:var(--accent)}
+
 </style>
 </head>
 <body>
@@ -781,7 +794,57 @@ function savesSlide(s){
 }
 function slide(kicker,title,body=''){return `<section class="slide"><div class="inner"><div class="kicker">${kicker}</div>${title}${body}</div></section>`}
 function dieArt(){return `<svg class="dice-svg" viewBox="0 0 180 190" role="img" aria-label="Illustrated twenty-sided die"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c7ff5e"/><stop offset="1" stop-color="#72d7ff"/></linearGradient></defs><path d="M90 8 157 49 169 126 90 181 11 126 23 49Z" fill="#24283a" stroke="url(#dg)" stroke-width="4"/><path d="M90 8 90 181M23 49 157 49M11 126 169 126M23 49 90 103 157 49M11 126 90 103 169 126M90 8 90 103" fill="none" stroke="#ffffff65" stroke-width="2"/><path d="M90 8 157 49 90 103 23 49Z" fill="#c7ff5e18"/><text x="90" y="91" fill="#f7f4ff" font-size="38" font-weight="900" text-anchor="middle">20</text><text x="90" y="150" fill="#c7ff5e" font-size="18" font-weight="900" text-anchor="middle">D&amp;D</text></svg>`}
-function weaponArt(){return `<svg class="weapon-svg" viewBox="0 0 180 140" role="img" aria-label="Decorative crossed fantasy weapons"><path d="M34 12 47 18 137 112 128 124 24 27Z" fill="#c7ff5e"/><path d="m146 10 11 11-94 99-12-10Z" fill="#72d7ff"/><path d="m18 18 20-10 18 17-12 13Zm116 93 12-12 17 18-10 15Z" fill="#ffc96b"/><path d="m52 73 17-18M105 72l17 17" stroke="#101018" stroke-width="5" stroke-linecap="round"/><circle cx="90" cy="70" r="9" fill="#ff6e9f" stroke="#101018" stroke-width="3"/></svg>`}
+function weaponArt(){
+  if(activeGroup==='flame'){
+    // Medieval sword and heater shield for attaNOTics (Flame & Shadow)
+    return `<svg class="weapon-svg" viewBox="0 0 180 140" role="img" aria-label="Medieval sword and shield">
+      <defs>
+        <linearGradient id="bladeGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7f4ff"/><stop offset="1" stop-color="#9aa7c4"/></linearGradient>
+        <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b2640"/><stop offset="1" stop-color="#1e1526"/></linearGradient>
+      </defs>
+      <!-- Sword behind shield (diagonal) -->
+      <g transform="rotate(-38 92 70)">
+        <rect x="86" y="10" width="10" height="84" rx="2" fill="url(#bladeGrad)" stroke="#101018" stroke-width="2"/>
+        <polygon points="86,10 91,0 96,10" fill="#f7f4ff"/>
+        <rect x="89.5" y="14" width="3" height="72" fill="#72d7ff55"/>
+        <rect x="68" y="92" width="46" height="8" rx="3" fill="#ffc96b" stroke="#101018" stroke-width="2"/>
+        <rect x="87" y="100" width="8" height="22" rx="2" fill="#7a4b2a" stroke="#101018" stroke-width="2"/>
+        <circle cx="91" cy="126" r="6" fill="#ffc96b" stroke="#101018" stroke-width="2"/>
+      </g>
+      <!-- Heater Shield -->
+      <path d="M52 24 H128 V66 C128 96 106 116 90 126 C74 116 52 96 52 66 Z" fill="url(#shieldGrad)" stroke="#ffc96b" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M60 32 H120 V64 C120 88 103 106 90 115 C77 106 60 88 60 64 Z" fill="none" stroke="#ffffff28" stroke-width="1.5"/>
+      <!-- Flame crest -->
+      <path d="M90 46 C97 56 106 62 104 76 C102 86 96 92 90 92 C84 92 78 86 76 76 C74 64 84 58 90 46 Z" fill="#ff6e9f"/>
+      <path d="M90 60 C94 67 98 71 97 79 C96 84 93 87 90 87 C87 87 84 84 83 79 C82 72 87 68 90 60 Z" fill="#ffc96b"/>
+    </svg>`;
+  }
+  // Sci-fi blasters for Crit Happens! (Starpunks)
+  return `<svg class="weapon-svg" viewBox="0 0 180 140" role="img" aria-label="Sci-fi laser blasters">
+    <defs>
+      <linearGradient id="sciMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3c435c"/><stop offset="1" stop-color="#1b1f30"/></linearGradient>
+    </defs>
+    <!-- Laser bolts -->
+    <line x1="126" y1="36" x2="168" y2="18" stroke="#c7ff5e" stroke-width="5" stroke-linecap="round"/>
+    <line x1="126" y1="36" x2="168" y2="18" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <line x1="54" y1="100" x2="14" y2="116" stroke="#72d7ff" stroke-width="4" stroke-linecap="round"/>
+    <!-- Upper Blaster -->
+    <g transform="rotate(-18 90 48)">
+      <rect x="44" y="34" width="76" height="22" rx="6" fill="url(#sciMetal)" stroke="#72d7ff" stroke-width="2"/>
+      <rect x="116" y="39" width="16" height="12" rx="3" fill="#23283c" stroke="#c7ff5e" stroke-width="2"/>
+      <rect x="60" y="41" width="38" height="8" rx="4" fill="#c7ff5e"/>
+      <path d="M54 56 L66 56 L58 84 L42 84 Z" fill="#262b40" stroke="#72d7ff" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="106" cy="45" r="3" fill="#ff6e9f"/>
+    </g>
+    <!-- Lower Blaster (opposing angle) -->
+    <g transform="translate(0,42) rotate(14 88 52)">
+      <rect x="52" y="38" width="70" height="20" rx="5" fill="url(#sciMetal)" stroke="#ff6e9f" stroke-width="2"/>
+      <rect x="38" y="42" width="16" height="12" rx="3" fill="#23283c" stroke="#72d7ff" stroke-width="2"/>
+      <rect x="66" y="44" width="32" height="7" rx="3.5" fill="#72d7ff"/>
+      <path d="M108 58 L120 58 L126 82 L112 82 Z" fill="#262b40" stroke="#ff6e9f" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+}
 function luckHighlights(d){
   const entries = Object.entries(d.players).map(([name,p])=>({name,avg:Number(p.avg)}));
   const maxAvg = Math.max(...entries.map(x=>x.avg));
@@ -840,9 +903,9 @@ document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(current+1);if
 function build(){
  const d=DATA[activeGroup],people=Object.keys(d.players),who=d.players[activePlayer]||null;
  slides=[];
- slides.push(slide("YOUR 2026 YEAR IN D&D",`<h1>Choose<br>your <span class="highlight">party.</span></h1>`,`<p class="lede">Two groups, distinct realms, and plenty of chaos. Pick the group whose year you want to relive.</p><div class="pick-grid"><button class="pick ${activeGroup==='star'?'active':''}" data-group="star">☄️ Crit Happens!<small>Campaign: Starpunks · False Dawn · Dust Runners</small></button><button class="pick ${activeGroup==='flame'?'active':''}" data-group="flame">🔥 attaNOTics<small>Campaign: Flame &amp; Shadow</small></button></div><div class="hint">Your choice shapes every slide that follows. Swipe or tap Next →</div>`));
+ slides.push(slide("YOUR 2026 YEAR IN D&D",`<h1>Choose<br>your <span class="highlight">party.</span></h1>`,`<p class="lede">Two groups, distinct realms, and plenty of chaos. Pick the group whose year you want to relive.</p><div class="pick-grid"><button class="pick ${activeGroup==='star'?'active':''}" data-group="star">☄️ Crit Happens!<small>Campaign: Starpunks · False Dawn · Dust Runners</small></button><button class="pick ${activeGroup==='flame'?'active':''}" data-group="flame">🔥 attaNOTics<small>Campaign: Flame &amp; Shadow</small></button></div><div class="swipe-hint" aria-label="Swipe gesture hint"><div class="swipe-icon" aria-hidden="true"><div class="swipe-track"></div><span class="swipe-hand">👆</span></div><span>Swipe left or right (or tap Next) to move through your 2026 Wrapped</span></div>`));
  slides.push(slide("PICK YOUR PLAYER",`<h2>Whose story<br>are we telling?</h2>`,`<p class="lede">Choose a player to get their character-specific recap, signature attack, titles and personal records — or choose Everyone for the group edition.</p><div class="pick-grid">${[['all','Everyone','Full party recap'],...people.map(p=>[p,p,d.players[p].shortChars])].map(([v,l,s])=>`<button class="pick ${activePlayer===v?'active':''}" data-player="${v}">${l}<small>${s}</small></button>`).join('')}</div>`));
- slides.push(slide("YOUR YEAR IN D&D",`<h1>${d.name}<br><span class="highlight">Wrapped.</span></h1>`,`<p class="lede">Campaign: <b>${d.campaign}</b> · ${d.subtitle}<br>2026, in dice, damage, questionable decisions, and an unreasonable number of natural ones.</p><div class="artrow">${dieArt()}<div><div class="smallcaps">The party has spoken</div><p class="lede">A year of rolls, near misses, improbable hits and memorable characters.</p></div></div>`));
+ slides.push(slide("YOUR YEAR IN D&D",`<h1>${d.name}<br><span class="highlight">Wrapped.</span></h1>`,`<p class="lede">Campaign: <b>${d.campaign}</b> · ${d.subtitle}<br>2026, in dice, damage, questionable decisions, and an unreasonable number of natural ones.</p><div class="artrow">${dieArt()}<div><div class="smallcaps">The party has spoken</div><p class="lede">A year of rolls, near misses, improbable hits and memorable characters.</p></div></div><div class="jump-row"><button class="jump-btn primary" type="button" data-jump="player">👤 Jump to Player Wrapped</button><button class="jump-btn" type="button" data-jump="collage">📸 Jump to Memories Collage</button></div>`));
  slides.push(slide("THE ADVENTURE",`<h2>One party.<br><span class="highlight">${d.sessions} sessions.</span></h2>`,`<p class="lede">The campaign was measured in hours, but remembered in bad decisions.</p><div class="metric-grid">${metric(d.hours,"time at the table")}${metric(d.sessionAvg,"average session")}${metric(fmt(d.rolls),"roll events")}${metric(fmt(d.dice),"individual dice")}</div>`));
  slides.push(slide("TIME WELL WASTED",`<div class="big blue">${d.hours}</div><h2>That's a lot of long rests.</h2>`,`<div class="metric-grid">${metric(d.sessions,"sessions played")}${metric(d.shortest,"shortest session")}${metric(d.gapAvg,"average gap")}${metric(d.gapMax,"longest break")}</div><div class="callout"><div class="smallcaps">Longest session · ${d.longestCampaign}</div><h3>${d.longestName}</h3><p><b class="highlight">${d.longest}</b> · ${d.longestDate}</p></div><div class="statline"><span>Longest gap</span><b>${d.gapText}</b></div>`));
  slides.push(slide("THE DICE HAVE SPOKEN",`<div class="artrow">${dieArt()}<div><div class="big">${d.avg}</div><h2>Average natural d20.</h2></div></div>`,`<p class="lede">Across ${fmt(d.d20)} single-d20 results. A perfectly fair d20 averages 10.5.</p><div class="metric-grid">${metric(d.sd,"standard deviation")}${metric(fmt(d.nat20),"natural 20s")}${metric(fmt(d.nat1),"natural 1s")}${metric(fmt(d.d20),"single d20 samples")}</div>${luckHighlights(d)}${luckGraph(d)}<p class="note">Average and standard deviation use raw single-d20 results only, not selected outcomes from advantage/disadvantage rolls.</p>`));
@@ -869,6 +932,17 @@ deck.addEventListener('click',e=>{
  const g=e.target.closest('[data-group]'),p=e.target.closest('[data-player]');
  if(g){activeGroup=g.dataset.group;activePlayer='all';build();reseedAudioRandom(true)}
  if(p){activePlayer=p.dataset.player;build();go(2)}
+ const jmp=e.target.closest('[data-jump]');
+ if(jmp){
+   e.stopPropagation();
+   const target=jmp.dataset.jump;
+   if(target==='player'){
+     // Slide 12 is YOUR PLAYER WRAPPED (when a player is selected) or PLAYER COMPARISON (for Everyone)
+     go(12);
+   } else if(target==='collage'){
+     go(slides.length-1);
+   }
+ }
  const shuf=e.target.closest('#collageShuffle'),pz=e.target.closest('#collagePause');
  if(shuf){e.stopPropagation();startCollage(true)}
  if(pz){
