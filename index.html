@@ -73,6 +73,24 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 @media(min-width:700px){header{padding-left:28px;padding-right:28px}.track-label{display:inline}.slide{padding:34px}.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.metric{padding:19px}.pick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.split{grid-template-columns:1fr}}
 @media(max-width:380px){.brand{font-size:10px}.slide{padding:17px 16px 23px}.metric{padding:12px}.nav button{padding:9px 11px}.barrow{grid-template-columns:100px 1fr 34px;gap:7px}.pick{padding:12px 10px}}
+
+.collage-slide{padding:16px 16px 26px}
+.collage-wrap{width:min(880px,100%);margin:auto;display:flex;flex-direction:column;gap:14px}
+.collage-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.collage-head h2{margin:0;font-size:clamp(26px,5.5vw,44px)}
+.collage-ctl{display:flex;align-items:center;gap:8px}
+.collage-btn{border:1px solid #ffffff30;background:#ffffff0d;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.collage-btn:hover{border-color:var(--accent);color:var(--accent)}
+.collage-stage{position:relative;width:100%;height:clamp(280px,52dvh,460px);border-radius:24px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 30% 20%,#2c2344 0,#141421 60%,#0d0d14 100%);box-shadow:0 20px 50px #00000066}
+.collage-tile{position:absolute;border-radius:16px;overflow:hidden;border:2px solid #ffffff28;box-shadow:0 14px 36px #00000088;background:#1a1a28;opacity:0;transform:scale(.82) rotate(var(--rot,0deg));transition:opacity .95s ease,transform 1.15s cubic-bezier(.22,.61,.36,1),left .9s ease,top .9s ease,width .9s ease,height .9s ease;will-change:transform,opacity}
+.collage-tile.visible{opacity:1;transform:scale(1) rotate(var(--rot,0deg))}
+.collage-tile.leaving{opacity:0;transform:scale(1.06) rotate(calc(var(--rot,0deg) * -1))}
+.collage-tile img{width:100%;height:100%;object-fit:cover;display:block;animation:kenburns 9s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.09)}}
+.collage-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:13px;line-height:1.5}
+.collage-caption{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;align-items:center}
+@media(min-width:700px){.collage-stage{height:clamp(340px,56dvh,500px)}}
+
 </style>
 </head>
 <body>
@@ -526,6 +544,217 @@ muteBtn.addEventListener('click', (e)=>{
   }
 });
 
+
+/* ---------- GitHub Image Collage Loader ---------- */
+const GITHUB_IMAGE_BASE = "images";
+const GITHUB_IMAGE_SUBFOLDERS = {
+  star: "starImages",
+  flame: "flameImages"
+};
+const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|avif)$/i;
+const discoveredImages = { star: null, flame: null };
+const loadingImages = { star: null, flame: null };
+let collageTimer = null;
+let collagePaused = false;
+let collageGroup = null;
+let collageQueue = [];
+let collageSlotIdx = 0;
+
+function shuffleArray(arr){
+  const copy = arr.slice();
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildRawImageUrl(group, fileName){
+  const sub = GITHUB_IMAGE_SUBFOLDERS[group] || group;
+  const encodedPath = [GITHUB_IMAGE_BASE, sub, fileName]
+    .filter(Boolean)
+    .map(part => encodeURIComponent(part))
+    .join("/");
+  return `https://raw.githubusercontent.com/${GITHUB_REPO.owner}/${GITHUB_REPO.repo}/${GITHUB_REPO.branch}/${encodedPath}`;
+}
+
+async function fetchGroupImages(group){
+  if(Array.isArray(discoveredImages[group])){
+    return discoveredImages[group];
+  }
+  if(loadingImages[group]){
+    return loadingImages[group];
+  }
+  const sub = GITHUB_IMAGE_SUBFOLDERS[group] || group;
+  const apiUrl = `https://api.github.com/repos/${GITHUB_REPO.owner}/${GITHUB_REPO.repo}/contents/${encodeURIComponent(GITHUB_IMAGE_BASE)}/${encodeURIComponent(sub)}?ref=${encodeURIComponent(GITHUB_REPO.branch)}`;
+
+  loadingImages[group] = fetch(apiUrl, { headers: { Accept: "application/vnd.github+json" } })
+    .then(res => {
+      if(!res.ok) throw new Error("GitHub API status " + res.status);
+      return res.json();
+    })
+    .then(items => {
+      const files = Array.isArray(items)
+        ? items
+            .filter(item => item && item.type === "file" && IMAGE_EXT_RE.test(item.name || ""))
+            .map(item => ({
+              name: item.name,
+              url: item.download_url || buildRawImageUrl(group, item.name)
+            }))
+        : [];
+      discoveredImages[group] = files;
+      return files;
+    })
+    .catch(() => {
+      discoveredImages[group] = [];
+      return [];
+    })
+    .finally(() => {
+      loadingImages[group] = null;
+    });
+
+  return loadingImages[group];
+}
+
+function nextCollageImage(group){
+  const list = discoveredImages[group] || [];
+  if(!list.length) return null;
+  if(!collageQueue.length){
+    collageQueue = shuffleArray(list);
+  }
+  return collageQueue.pop();
+}
+
+const COLLAGE_SLOTS = [
+  { left:"3%",  top:"6%",  width:"43%", height:"50%", rot:"-3.5deg", z:2 },
+  { left:"50%", top:"5%",  width:"46%", height:"46%", rot:"2.8deg",  z:3 },
+  { left:"8%",  top:"46%", width:"44%", height:"48%", rot:"2.2deg",  z:4 },
+  { left:"48%", top:"44%", width:"47%", height:"50%", rot:"-2.6deg", z:5 },
+  { left:"27%", top:"22%", width:"46%", height:"56%", rot:"1.2deg",  z:6 }
+];
+
+function stopCollage(){
+  if(collageTimer){
+    clearInterval(collageTimer);
+    collageTimer = null;
+  }
+}
+
+function spawnCollageTile(stage, group, slotIdx){
+  const entry = nextCollageImage(group);
+  if(!entry) return;
+  const slot = COLLAGE_SLOTS[slotIdx % COLLAGE_SLOTS.length];
+  const tile = document.createElement('div');
+  tile.className = 'collage-tile';
+  tile.style.left = slot.left;
+  tile.style.top = slot.top;
+  tile.style.width = slot.width;
+  tile.style.height = slot.height;
+  tile.style.zIndex = String(slot.z);
+  tile.style.setProperty('--rot', slot.rot);
+
+  const img = document.createElement('img');
+  img.src = entry.url;
+  img.alt = entry.name.replace(/\.[^.]+$/, "");
+  img.loading = "eager";
+  img.decoding = "async";
+  tile.appendChild(img);
+
+  // Keep DOM lean: fade out oldest when more than 5 tiles are present
+  const existing = Array.from(stage.querySelectorAll('.collage-tile'));
+  if(existing.length >= 5){
+    const oldest = existing[0];
+    oldest.classList.remove('visible');
+    oldest.classList.add('leaving');
+    setTimeout(()=>{ if(oldest.parentNode) oldest.remove(); }, 950);
+  }
+
+  stage.appendChild(tile);
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      tile.classList.add('visible');
+    });
+  });
+
+  const countEl = document.getElementById('collageCount');
+  const total = (discoveredImages[group] || []).length;
+  if(countEl && total){
+    countEl.textContent = `${total} photos · randomized loop`;
+  }
+}
+
+function startCollage(forceReshuffle){
+  stopCollage();
+  const stage = document.getElementById('collageStage');
+  if(!stage) return;
+
+  const groupAtStart = activeGroup;
+  if(forceReshuffle || collageGroup !== groupAtStart){
+    collageGroup = groupAtStart;
+    collageQueue = [];
+    collageSlotIdx = 0;
+  }
+
+  fetchGroupImages(groupAtStart).then(list => {
+    const liveStage = document.getElementById('collageStage');
+    if(!liveStage || activeGroup !== groupAtStart) return;
+    if(!list.length){
+      liveStage.innerHTML = `<div class="collage-empty">No images found in <b>images/${GITHUB_IMAGE_SUBFOLDERS[groupAtStart]}</b> yet.<br>Add PNG/JPG/WebP photos to that GitHub folder and reload.</div>`;
+      const countEl = document.getElementById('collageCount');
+      if(countEl) countEl.textContent = "0 photos loaded";
+      return;
+    }
+
+    if(forceReshuffle || !liveStage.querySelector('.collage-tile')){
+      liveStage.innerHTML = "";
+      collageQueue = shuffleArray(list);
+      const initialCount = Math.min(4, list.length);
+      for(let i = 0; i < initialCount; i++){
+        spawnCollageTile(liveStage, groupAtStart, collageSlotIdx++);
+      }
+    }
+
+    if(!collagePaused){
+      collageTimer = setInterval(()=>{
+        const s = document.getElementById('collageStage');
+        if(!s || collagePaused || activeGroup !== groupAtStart) return;
+        spawnCollageTile(s, groupAtStart, collageSlotIdx++);
+      }, 2600);
+    }
+  });
+}
+
+function syncCollageState(){
+  if(slides.length && current === slides.length - 1){
+    startCollage(false);
+  } else {
+    stopCollage();
+  }
+}
+
+function collageSlide(d){
+  const folder = GITHUB_IMAGE_SUBFOLDERS[activeGroup] || "";
+  return `<section class="slide collage-slide"><div class="collage-wrap">
+    <div class="collage-head">
+      <div>
+        <div class="kicker">ONE LAST THING · MEMORIES</div>
+        <h2>${d.name}<br><span class="highlight">in moments.</span></h2>
+      </div>
+      <div class="collage-ctl">
+        <button class="collage-btn" id="collageShuffle" type="button">🔀 Shuffle</button>
+        <button class="collage-btn" id="collagePause" type="button">${collagePaused ? "▶ Play" : "⏸ Pause"}</button>
+      </div>
+    </div>
+    <div class="collage-stage" id="collageStage" aria-label="Randomized animated collage slideshow">
+      <div class="collage-empty">Loading memories from GitHub…</div>
+    </div>
+    <div class="collage-caption">
+      <span id="collageCount">Loading photos…</span>
+      <span>images/${folder}</span>
+    </div>
+  </div></section>`;
+}
+
 /* ---------- Slides & UI ---------- */
 const deck=document.getElementById('deck');
 let slides=[],current=0,activeGroup='star',activePlayer='all';
@@ -588,7 +817,7 @@ function go(i){
   deck.scrollTo({left:current*deck.clientWidth,behavior:'smooth'});
   updateNav();
 }
-function updateNav(){document.getElementById('counter').textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');document.getElementById('progress').style.width=((current+1)/slides.length*100)+'%';document.querySelectorAll('#dots button').forEach((b,i)=>b.classList.toggle('active',i===current));document.getElementById('prev').disabled=current===0;document.getElementById('next').textContent=current===slides.length-1?'Start ↺':'Next →';syncAudioSource();}
+function updateNav(){document.getElementById('counter').textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');document.getElementById('progress').style.width=((current+1)/slides.length*100)+'%';document.querySelectorAll('#dots button').forEach((b,i)=>b.classList.toggle('active',i===current));document.getElementById('prev').disabled=current===0;document.getElementById('next').textContent=current===slides.length-1?'Start ↺':'Next →';syncAudioSource();syncCollageState();}
 deck.addEventListener('scroll',()=>{
   const i=Math.round(deck.scrollLeft/deck.clientWidth);
   if(i!==current){
@@ -633,12 +862,21 @@ function build(){
    slides.push(slide("PLAYER COMPARISON",`<h2>Who brought<br>the chaos?</h2>`,`<p class="lede">Roll-event counts and top title by player.</p>${bars(people.map(p=>[p,d.players[p].events,d.players[p].titles[0][0]]))}<p class="note">Different character histories and play styles mean these totals are not a direct measure of contribution or performance.</p>`));
  }
  slides.push(slide("UNTIL NEXT TIME",`<h1>May your<br><span class="highlight">20s be natural.</span></h1>`,`<p class="lede">Your story continues. Your dice have already made their case.</p><div class="artrow">${dieArt()}<div><div class="pill">${d.name}</div><div class="pill">Campaign: ${d.campaign}</div><div class="pill">2026 Year in Review</div></div></div><div class="hint">Use the dots, arrows or a swipe to revisit the year.</div>`));
+ slides.push(collageSlide(d));
  render();
 }
 deck.addEventListener('click',e=>{
  const g=e.target.closest('[data-group]'),p=e.target.closest('[data-player]');
  if(g){activeGroup=g.dataset.group;activePlayer='all';build();reseedAudioRandom(true)}
  if(p){activePlayer=p.dataset.player;build();go(2)}
+ const shuf=e.target.closest('#collageShuffle'),pz=e.target.closest('#collagePause');
+ if(shuf){e.stopPropagation();startCollage(true)}
+ if(pz){
+   e.stopPropagation();
+   collagePaused=!collagePaused;
+   pz.textContent=collagePaused?'▶ Play':'⏸ Pause';
+   if(collagePaused){stopCollage()}else{startCollage(false)}
+ }
 });
 build();
 </script>
