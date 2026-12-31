@@ -82,9 +82,9 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .collage-btn{border:1px solid #ffffff30;background:#ffffff0d;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
 .collage-btn:hover{border-color:var(--accent);color:var(--accent)}
 .collage-stage{position:relative;width:100%;height:clamp(280px,52dvh,460px);border-radius:24px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 30% 20%,#2c2344 0,#141421 60%,#0d0d14 100%);box-shadow:0 20px 50px #00000066}
-.collage-tile{position:absolute;border-radius:16px;overflow:hidden;border:2px solid #ffffff28;box-shadow:0 14px 36px #00000088;background:#1a1a28;opacity:0;transform:scale(.82) rotate(var(--rot,0deg));transition:opacity .95s ease,transform 1.15s cubic-bezier(.22,.61,.36,1),left .9s ease,top .9s ease,width .9s ease,height .9s ease;will-change:transform,opacity}
+.collage-tile{position:absolute;border-radius:16px;overflow:hidden;border:2px solid #ffffff28;box-shadow:0 14px 36px #00000088;background:#1a1a28;opacity:0;transform:scale(.9) rotate(var(--rot,0deg));transition:opacity 1.8s ease,transform 2.1s cubic-bezier(.22,.61,.36,1),left 1.6s ease,top 1.6s ease,width 1.6s ease,height 1.6s ease;will-change:transform,opacity}
 .collage-tile.visible{opacity:1;transform:scale(1) rotate(var(--rot,0deg))}
-.collage-tile.leaving{opacity:0;transform:scale(1.06) rotate(calc(var(--rot,0deg) * -1))}
+.collage-tile.leaving{opacity:0;transform:scale(1.03) rotate(calc(var(--rot,0deg) * -1))}
 .collage-tile img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;transform:scale(var(--img-scale,1.04)) translate(0%,0%);animation:var(--img-anim,kenburns) var(--img-dur,10s) ease-in-out infinite alternate}
 @keyframes kenburns{0%{transform:scale(1.02) translate(0%,0%)}100%{transform:scale(1.11) translate(0%,0%)}}
 @keyframes panAcrossX{0%{object-position:6% 50%;transform:scale(1.06) translateX(0%)}50%{object-position:50% 50%;transform:scale(1.08) translateX(0%)}100%{object-position:94% 50%;transform:scale(1.06) translateX(0%)}}
@@ -726,16 +726,16 @@ function spawnCollageTile(stage, group, slotIdx){
     // If the image is significantly wider than the collage tile, pan horizontally across it
     if (imgRatio > boxRatio * 1.28) {
       img.style.setProperty('--img-anim', 'panAcrossX');
-      img.style.setProperty('--img-dur', '11s');
+      img.style.setProperty('--img-dur', '22s');
       img.style.setProperty('--img-scale', '1.06');
     } else if (boxRatio > imgRatio * 1.28) {
       // If the image is much taller than the collage tile, pan vertically across it
       img.style.setProperty('--img-anim', 'panAcrossY');
-      img.style.setProperty('--img-dur', '11s');
+      img.style.setProperty('--img-dur', '22s');
       img.style.setProperty('--img-scale', '1.06');
     } else {
       img.style.setProperty('--img-anim', 'kenburns');
-      img.style.setProperty('--img-dur', '9s');
+      img.style.setProperty('--img-dur', '18s');
       img.style.setProperty('--img-scale', '1.04');
     }
   }, { once: true });
@@ -747,7 +747,7 @@ function spawnCollageTile(stage, group, slotIdx){
     const oldest = existing[0];
     oldest.classList.remove('visible');
     oldest.classList.add('leaving');
-    setTimeout(()=>{ if(oldest.parentNode) oldest.remove(); }, 950);
+    setTimeout(()=>{ if(oldest.parentNode) oldest.remove(); }, 1850);
   }
 
   stage.appendChild(tile);
@@ -800,7 +800,7 @@ function startCollage(forceReshuffle){
         const s = document.getElementById('collageStage');
         if(!s || collagePaused || activeGroup !== groupAtStart) return;
         spawnCollageTile(s, groupAtStart, collageSlotIdx++);
-      }, 2600);
+      }, 5200);
     }
   });
 }
@@ -968,24 +968,37 @@ deck.addEventListener('scroll', () => {
 let lastHomeTrigger = 0;
 let jumpingHome = false;
 
+function forceZeroScroll(){
+  deck.scrollLeft = 0;
+  if(typeof deck.scrollTo === 'function'){
+    try { deck.scrollTo({ left: 0, top: 0, behavior: 'instant' }); }
+    catch (_) { deck.scrollTo(0, 0); }
+  }
+}
+
 function jumpToStart(){
   jumpingHome = true;
   current = 0;
-  const prevBehavior = deck.style.scrollBehavior;
-  const prevSnap = deck.style.scrollSnapType;
-  deck.style.scrollBehavior = 'auto';
-  deck.style.scrollSnapType = 'none';
-  deck.scrollLeft = 0;
+  deck.style.setProperty('scroll-behavior', 'auto', 'important');
+  deck.style.setProperty('scroll-snap-type', 'none', 'important');
+  forceZeroScroll();
   if(deck.firstElementChild){
-    deck.firstElementChild.scrollIntoView({behavior:'auto', block:'nearest', inline:'start'});
+    deck.firstElementChild.scrollLeft = 0;
   }
+  updateNav();
+  reseedAudioRandom(true);
+
   requestAnimationFrame(()=>{
-    deck.scrollLeft = 0;
-    deck.style.scrollBehavior = prevBehavior;
-    deck.style.scrollSnapType = prevSnap;
-    updateNav();
-    reseedAudioRandom(true);
-    setTimeout(()=>{ jumpingHome = false; }, 120);
+    forceZeroScroll();
+    requestAnimationFrame(()=>{
+      forceZeroScroll();
+      deck.style.removeProperty('scroll-behavior');
+      deck.style.removeProperty('scroll-snap-type');
+      setTimeout(()=>{
+        forceZeroScroll();
+        jumpingHome = false;
+      }, 250);
+    });
   });
 }
 
@@ -995,11 +1008,10 @@ function triggerHome(e){
     e.stopPropagation();
   }
   const now = Date.now();
-  if(now - lastHomeTrigger < 350) return;
+  if(now - lastHomeTrigger < 400) return;
   lastHomeTrigger = now;
   jumpToStart();
 }
-homeBtn.addEventListener('touchend', triggerHome, {passive:false});
 homeBtn.addEventListener('click', triggerHome);
 document.getElementById('prev').addEventListener('click',()=>go(current-1));
 document.getElementById('next').addEventListener('click',()=>{
