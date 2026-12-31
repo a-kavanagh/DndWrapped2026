@@ -881,10 +881,45 @@ function go(i){
   updateNav();
 }
 function updateNav(){document.getElementById('counter').textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');document.getElementById('progress').style.width=((current+1)/slides.length*100)+'%';document.querySelectorAll('#dots button').forEach((b,i)=>b.classList.toggle('active',i===current));document.getElementById('prev').disabled=current===0;document.getElementById('next').textContent=current===slides.length-1?'Start ↺':'Next →';syncAudioSource();syncCollageState();}
+let swipeStartX = null;
+let swipeStartSlide = 0;
+
+deck.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    swipeStartX = e.touches[0].clientX;
+    swipeStartSlide = current;
+  }
+}, { passive: true });
+
+deck.addEventListener('touchend', e => {
+  if (swipeStartX === null || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - swipeStartX;
+  swipeStartX = null;
+  const w = deck.clientWidth || 1;
+  // Ignore tiny taps/jiggles
+  if (Math.abs(dx) < w * 0.12) {
+    go(swipeStartSlide);
+    return;
+  }
+  // Allow at most 1 slide movement per hard swipe
+  if (dx < 0) {
+    go(Math.min(slides.length - 1, swipeStartSlide + 1));
+  } else {
+    go(Math.max(0, swipeStartSlide - 1));
+  }
+}, { passive: true });
+
 deck.addEventListener('scroll',()=>{
-  const i=Math.round(deck.scrollLeft/deck.clientWidth);
-  if(i!==current){
-    current=i;
+  const w = deck.clientWidth || 1;
+  const rawIdx = Math.round(deck.scrollLeft / w);
+  // If momentum/hard scroll tries to jump more than 1 slide at once, snap back to nearest single-step neighbor
+  if (Math.abs(rawIdx - current) > 1) {
+    const clamped = rawIdx > current ? current + 1 : current - 1;
+    go(clamped);
+    return;
+  }
+  if(rawIdx!==current){
+    current=rawIdx;
     updateNav();
   }
 },{passive:true});
@@ -905,7 +940,7 @@ function build(){
  slides=[];
  slides.push(slide("YOUR 2026 YEAR IN D&D",`<h1>Choose<br>your <span class="highlight">party.</span></h1>`,`<p class="lede">Two groups, distinct realms, and plenty of chaos. Pick the group whose year you want to relive.</p><div class="pick-grid"><button class="pick ${activeGroup==='star'?'active':''}" data-group="star">☄️ Crit Happens!<small>Campaign: Starpunks · False Dawn · Dust Runners</small></button><button class="pick ${activeGroup==='flame'?'active':''}" data-group="flame">🔥 attaNOTics<small>Campaign: Flame &amp; Shadow</small></button></div><div class="swipe-hint" aria-label="Swipe gesture hint"><div class="swipe-icon" aria-hidden="true"><div class="swipe-track"></div><span class="swipe-hand">👆</span></div><span>Swipe left or right (or tap Next) to move through your 2026 Wrapped</span></div>`));
  slides.push(slide("PICK YOUR PLAYER",`<h2>Whose story<br>are we telling?</h2>`,`<p class="lede">Choose a player to get their character-specific recap, signature attack, titles and personal records — or choose Everyone for the group edition.</p><div class="pick-grid">${[['all','Everyone','Full party recap'],...people.map(p=>[p,p,d.players[p].shortChars])].map(([v,l,s])=>`<button class="pick ${activePlayer===v?'active':''}" data-player="${v}">${l}<small>${s}</small></button>`).join('')}</div>`));
- slides.push(slide("YOUR YEAR IN D&D",`<h1>${d.name}<br><span class="highlight">Wrapped.</span></h1>`,`<p class="lede">Campaign: <b>${d.campaign}</b> · ${d.subtitle}<br>2026, in dice, damage, questionable decisions, and an unreasonable number of natural ones.</p><div class="artrow">${dieArt()}<div><div class="smallcaps">The party has spoken</div><p class="lede">A year of rolls, near misses, improbable hits and memorable characters.</p></div></div><div class="jump-row"><button class="jump-btn primary" type="button" data-jump="player">👤 Jump to Player Wrapped</button><button class="jump-btn" type="button" data-jump="collage">📸 Jump to Memories Collage</button></div>`));
+ slides.push(slide("YOUR YEAR IN D&D",`<h1>${d.name}<br><span class="highlight">Wrapped.</span></h1>`,`<p class="lede">Campaign: <b>${d.campaign}</b> · ${d.subtitle}<br>2026, in dice, damage, questionable decisions, and an unreasonable number of natural ones.</p><div class="artrow">${dieArt()}<div><div class="smallcaps">The party has spoken</div><p class="lede">A year of rolls, near misses, improbable hits and memorable characters.</p></div></div>`));
  slides.push(slide("THE ADVENTURE",`<h2>One party.<br><span class="highlight">${d.sessions} sessions.</span></h2>`,`<p class="lede">The campaign was measured in hours, but remembered in bad decisions.</p><div class="metric-grid">${metric(d.hours,"time at the table")}${metric(d.sessionAvg,"average session")}${metric(fmt(d.rolls),"roll events")}${metric(fmt(d.dice),"individual dice")}</div>`));
  slides.push(slide("TIME WELL WASTED",`<div class="big blue">${d.hours}</div><h2>That's a lot of long rests.</h2>`,`<div class="metric-grid">${metric(d.sessions,"sessions played")}${metric(d.shortest,"shortest session")}${metric(d.gapAvg,"average gap")}${metric(d.gapMax,"longest break")}</div><div class="callout"><div class="smallcaps">Longest session · ${d.longestCampaign}</div><h3>${d.longestName}</h3><p><b class="highlight">${d.longest}</b> · ${d.longestDate}</p></div><div class="statline"><span>Longest gap</span><b>${d.gapText}</b></div>`));
  slides.push(slide("THE DICE HAVE SPOKEN",`<div class="artrow">${dieArt()}<div><div class="big">${d.avg}</div><h2>Average natural d20.</h2></div></div>`,`<p class="lede">Across ${fmt(d.d20)} single-d20 results. A perfectly fair d20 averages 10.5.</p><div class="metric-grid">${metric(d.sd,"standard deviation")}${metric(fmt(d.nat20),"natural 20s")}${metric(fmt(d.nat1),"natural 1s")}${metric(fmt(d.d20),"single d20 samples")}</div>${luckHighlights(d)}${luckGraph(d)}<p class="note">Average and standard deviation use raw single-d20 results only, not selected outcomes from advantage/disadvantage rolls.</p>`));
@@ -932,17 +967,6 @@ deck.addEventListener('click',e=>{
  const g=e.target.closest('[data-group]'),p=e.target.closest('[data-player]');
  if(g){activeGroup=g.dataset.group;activePlayer='all';build();reseedAudioRandom(true)}
  if(p){activePlayer=p.dataset.player;build();go(2)}
- const jmp=e.target.closest('[data-jump]');
- if(jmp){
-   e.stopPropagation();
-   const target=jmp.dataset.jump;
-   if(target==='player'){
-     // Slide 12 is YOUR PLAYER WRAPPED (when a player is selected) or PLAYER COMPARISON (for Everyone)
-     go(12);
-   } else if(target==='collage'){
-     go(slides.length-1);
-   }
- }
  const shuf=e.target.closest('#collageShuffle'),pz=e.target.closest('#collagePause');
  if(shuf){e.stopPropagation();startCollage(true)}
  if(pz){
