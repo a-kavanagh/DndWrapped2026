@@ -21,7 +21,7 @@ header{z-index:5;display:flex;align-items:center;justify-content:space-between;g
 .mute-btn.on{border-color:#c7ff5e66;background:#c7ff5e18;color:var(--accent)}
 .progress{height:3px;background:#ffffff16}.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
 main{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;display:flex;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none}
-main::-webkit-scrollbar{display:none}.slide{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:22px 20px 30px;position:relative}
+main::-webkit-scrollbar{display:none}.slide{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:22px 20px 30px;position:relative}
 .inner{width:min(760px,100%);margin:auto;animation:rise .45s ease both}@keyframes rise{from{opacity:.2;transform:translateY(16px)}to{opacity:1;transform:none}}
 .kicker{color:var(--accent);font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px}
 h1{font-size:clamp(44px,10vw,88px);line-height:.91;letter-spacing:-.07em;margin:0 0 18px;font-weight:950}
@@ -617,7 +617,7 @@ homeBtn.addEventListener('click', e=>{e.stopPropagation();go(0);});
 document.getElementById('prev').addEventListener('click',()=>go(current-1));
 document.getElementById('next').addEventListener('click',()=>go(current===slides.length-1?0:current+1));
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(current+1);if(e.key==='ArrowLeft')go(current-1)});
-let touchX=0;deck.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].screenX},{passive:true});deck.addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-touchX;if(Math.abs(dx)>70)go(current+(dx<0?1:-1))},{passive:true});
+
 function build(){
  const d=DATA[activeGroup],people=Object.keys(d.players),who=d.players[activePlayer]||null;
  slides=[];
