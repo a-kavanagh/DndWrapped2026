@@ -373,6 +373,9 @@ const AUDIO_EXT_RE = /\.(mp3|ogg|wav|m4a|flac|aac|webm)$/i;
 let audioMuted = false;
 let pendingRandomSeek = false;
 let currentTrackSrc = "";
+let fadeTimer = null;
+const FADE_OUT_MS = 450;
+const FADE_IN_MS = 650;
 let seedNonce = 0;
 let lastBlockIndex = null;
 let lastBlockGroup = null;
@@ -481,26 +484,62 @@ function getSlideTrackEntry(group, slideIdx){
   return list[cache[blockIdx]] || null;
 }
 
+const MIN_TAIL_BUFFER_SEC = 15;
+
 function seekRandomStart(){
-  if(pendingRandomSeek && Number.isFinite(bgAudio.duration) && bgAudio.duration > 2){
+  if(pendingRandomSeek && Number.isFinite(bgAudio.duration) && bgAudio.duration > 0){
     pendingRandomSeek = false;
-    // Leave a 1.5s buffer at the end so it doesn't immediately loop
-    bgAudio.currentTime = Math.random() * (bgAudio.duration - 1.5);
+    const maxStart = bgAudio.duration - MIN_TAIL_BUFFER_SEC;
+    // Never start within 15s of the end; if track is shorter than 15s, start at 0
+    bgAudio.currentTime = maxStart > 0 ? Math.random() * maxStart : 0;
   }
 }
 
 bgAudio.addEventListener('loadedmetadata', seekRandomStart);
 
-function startTrackImmediate(src){
-  currentTrackSrc = src;
-  pendingRandomSeek = true;
-  bgAudio.src = src;
-  bgAudio.volume = TARGET_VOLUME;
-  if(bgAudio.readyState >= 1){
-    seekRandomStart();
+function cancelFade(){
+  if(fadeTimer){
+    clearInterval(fadeTimer);
+    fadeTimer = null;
   }
-  if(!audioMuted){
-    bgAudio.play().catch(()=>{});
+}
+
+function fadeAudioTo(targetVol, durationMs, onDone){
+  cancelFade();
+  const startVol = Math.max(0, Math.min(1, bgAudio.volume));
+  const steps = Math.max(1, Math.round(durationMs / 30));
+  let step = 0;
+  fadeTimer = setInterval(()=>{
+    step++;
+    const t = Math.min(1, step / steps);
+    bgAudio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+    if(t >= 1){
+      cancelFade();
+      if(typeof onDone === 'function') onDone();
+    }
+  }, 30);
+}
+
+function startTrackImmediate(src){
+  const swapNow = () => {
+    currentTrackSrc = src;
+    pendingRandomSeek = true;
+    bgAudio.src = src;
+    bgAudio.volume = 0;
+    if(bgAudio.readyState >= 1){
+      seekRandomStart();
+    }
+    if(!audioMuted){
+      bgAudio.play().then(()=>{
+        fadeAudioTo(TARGET_VOLUME, FADE_IN_MS);
+      }).catch(()=>{});
+    }
+  };
+
+  if(!bgAudio.paused && bgAudio.getAttribute('src') && !audioMuted && bgAudio.volume > 0.01){
+    fadeAudioTo(0, FADE_OUT_MS, swapNow);
+  } else {
+    swapNow();
   }
 }
 
@@ -544,6 +583,7 @@ muteBtn.addEventListener('click', (e)=>{
   audioMuted = !audioMuted;
   muteBtn.setAttribute('aria-pressed', String(!audioMuted));
   if(audioMuted){
+    cancelFade();
     muteBtn.textContent = '🔇 Unmute';
     muteBtn.classList.remove('on');
     bgAudio.pause();
@@ -551,8 +591,10 @@ muteBtn.addEventListener('click', (e)=>{
     muteBtn.textContent = '🔊 Mute';
     muteBtn.classList.add('on');
     if(bgAudio.getAttribute('src')){
-      bgAudio.volume = TARGET_VOLUME;
-      bgAudio.play().catch(()=>{});
+      bgAudio.volume = 0;
+      bgAudio.play().then(()=>{
+        fadeAudioTo(TARGET_VOLUME, FADE_IN_MS);
+      }).catch(()=>{});
     } else {
       syncAudioSource();
     }
