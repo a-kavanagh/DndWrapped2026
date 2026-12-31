@@ -334,18 +334,39 @@ const trackLabel = document.getElementById('trackLabel');
 const muteBtn = document.getElementById('muteBtn');
 const homeBtn = document.getElementById('homeBtn');
 const TARGET_VOLUME = 0.45;
-const FADE_MS = 650;
+const SLIDE_BLOCK_SIZE = 5;
 const AUDIO_EXT_RE = /\.(mp3|ogg|wav|m4a|flac|aac|webm)$/i;
 
 let audioMuted = false;
 let pendingRandomSeek = false;
-let fadeTimer = null;
 let currentTrackSrc = "";
-let trackPlanGroup = null;
-let trackPlanLen = 0;
-let trackPlanSlots = [];
+let seedNonce = 0;
+let lastBlockIndex = null;
+let lastBlockGroup = null;
 const discoveredTracks = { star: null, flame: null };
 const loadingTracks = { star: null, flame: null };
+const blockTrackCache = { star: {}, flame: {} };
+
+function pickRandomIndex(len, excludeIdx){
+  if(len <= 1) return 0;
+  let idx = Math.floor(Math.random() * len);
+  if(excludeIdx !== null && excludeIdx !== undefined && idx === excludeIdx){
+    idx = (idx + 1 + Math.floor(Math.random() * (len - 1))) % len;
+  }
+  return idx;
+}
+
+function reseedAudioRandom(forcePlayFromStart){
+  seedNonce++;
+  blockTrackCache.star = {};
+  blockTrackCache.flame = {};
+  lastBlockIndex = null;
+  lastBlockGroup = null;
+  if(forcePlayFromStart && currentTrackSrc){
+    currentTrackSrc = "";
+  }
+  syncAudioSource();
+}
 
 function buildRawTrackUrl(group, fileName){
   const sub = GITHUB_SUBFOLDERS[group] || group;
@@ -409,36 +430,22 @@ async function fetchGroupTracks(group){
   return loadingTracks[group];
 }
 
-// Build a slide-to-track plan that changes ~4 times across the deck (every 3–6 slides)
-function buildTrackPlan(group, totalSlides, list){
-  trackPlanGroup = group;
-  trackPlanLen = totalSlides;
-  trackPlanSlots = [];
-  if(!Array.isArray(list) || !list.length || !totalSlides) return;
-
-  const numSwitches = Math.min(4, Math.max(1, Math.floor((totalSlides - 1) / 3)));
-  const segmentSize = Math.max(3, Math.min(6, Math.round(totalSlides / (numSwitches + 1))));
-
-  let trackIdx = 0;
-  let slidesOnTrack = 0;
-  for(let i = 0; i < totalSlides; i++){
-    if(i > 0 && slidesOnTrack >= segmentSize && list.length > 1){
-      trackIdx = (trackIdx + 1) % list.length;
-      slidesOnTrack = 0;
-    }
-    trackPlanSlots.push(list[trackIdx]);
-    slidesOnTrack++;
-  }
-}
-
+// Change tracks every 5 slides (0-4, 5-9, 10-14, etc.), moving back and forth cleanly
 function getSlideTrackEntry(group, slideIdx){
   const list = discoveredTracks[group];
   if(!Array.isArray(list) || !list.length) return null;
-  const total = slides.length || 1;
-  if(trackPlanGroup !== group || trackPlanLen !== total || !trackPlanSlots.length){
-    buildTrackPlan(group, total, list);
+
+  const blockIdx = Math.floor(Math.max(0, slideIdx) / SLIDE_BLOCK_SIZE);
+  const cache = blockTrackCache[group] || (blockTrackCache[group] = {});
+
+  if(cache[blockIdx] === undefined){
+    const prevIdx = cache[blockIdx - 1];
+    const nextIdx = cache[blockIdx + 1];
+    const avoidIdx = prevIdx !== undefined ? prevIdx : nextIdx;
+    cache[blockIdx] = pickRandomIndex(list.length, avoidIdx);
   }
-  return trackPlanSlots[slideIdx % trackPlanSlots.length] || null;
+
+  return list[cache[blockIdx]] || null;
 }
 
 function seekRandomStart(){
@@ -451,43 +458,22 @@ function seekRandomStart(){
 
 bgAudio.addEventListener('loadedmetadata', seekRandomStart);
 
-function fadeTo(targetVol, durationMs, onDone){
-  if(fadeTimer){
-    clearInterval(fadeTimer);
-    fadeTimer = null;
-  }
-  const startVol = bgAudio.volume;
-  const steps = Math.max(1, Math.round(durationMs / 40));
-  let step = 0;
-  fadeTimer = setInterval(()=>{
-    step++;
-    const t = Math.min(1, step / steps);
-    bgAudio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
-    if(t >= 1){
-      clearInterval(fadeTimer);
-      fadeTimer = null;
-      if(onDone) onDone();
-    }
-  }, 40);
-}
-
-function loadAndFadeIn(src){
+function startTrackImmediate(src){
   currentTrackSrc = src;
   pendingRandomSeek = true;
   bgAudio.src = src;
-  bgAudio.volume = 0;
+  bgAudio.volume = TARGET_VOLUME;
   if(bgAudio.readyState >= 1){
     seekRandomStart();
   }
   if(!audioMuted){
-    bgAudio.play().then(()=>{
-      fadeTo(TARGET_VOLUME, FADE_MS);
-    }).catch(()=>{});
+    bgAudio.play().catch(()=>{});
   }
 }
 
 function syncAudioSource(){
   const groupAtStart = activeGroup;
+  const blockIdx = Math.floor(Math.max(0, current) / SLIDE_BLOCK_SIZE);
   const entry = getSlideTrackEntry(groupAtStart, current);
   if(!entry){
     trackLabel.textContent = (groupAtStart === 'star' ? "Crit Happens!" : "attaNOTics") + " · Loading GitHub tracks…";
@@ -500,29 +486,23 @@ function syncAudioSource(){
         trackLabel.textContent = "Audio · No tracks found in GitHub folder";
         return;
       }
-      buildTrackPlan(groupAtStart, slides.length || 1, list);
       syncAudioSource();
     });
     return;
   }
 
+  const blockChanged = lastBlockGroup !== groupAtStart || lastBlockIndex !== blockIdx;
+  lastBlockGroup = groupAtStart;
+  lastBlockIndex = blockIdx;
+
   const src = entry.url;
   trackLabel.textContent = (groupAtStart === 'star' ? "Crit Happens!" : "attaNOTics") + " · " + entry.title;
 
-  const changed = currentTrackSrc !== src;
-  if(changed){
-    if(currentTrackSrc && !bgAudio.paused && !audioMuted){
-      fadeTo(0, FADE_MS, ()=>{
-        loadAndFadeIn(src);
-      });
-    } else {
-      loadAndFadeIn(src);
-    }
+  if(blockChanged || currentTrackSrc !== src){
+    startTrackImmediate(src);
   } else if(!audioMuted && bgAudio.paused){
-    bgAudio.volume = 0;
-    bgAudio.play().then(()=>{
-      fadeTo(TARGET_VOLUME, FADE_MS);
-    }).catch(()=>{});
+    bgAudio.volume = TARGET_VOLUME;
+    bgAudio.play().catch(()=>{});
   }
 }
 
@@ -533,13 +513,15 @@ muteBtn.addEventListener('click', (e)=>{
   if(audioMuted){
     muteBtn.textContent = '🔇 Unmute';
     muteBtn.classList.remove('on');
-    fadeTo(0, 300, ()=>{ bgAudio.pause(); });
+    bgAudio.pause();
   } else {
     muteBtn.textContent = '🔊 Mute';
     muteBtn.classList.add('on');
     if(bgAudio.getAttribute('src')){
-      bgAudio.volume = 0;
-      bgAudio.play().then(()=>{ fadeTo(TARGET_VOLUME, FADE_MS); }).catch(()=>{});
+      bgAudio.volume = TARGET_VOLUME;
+      bgAudio.play().catch(()=>{});
+    } else {
+      syncAudioSource();
     }
   }
 });
@@ -614,9 +596,16 @@ deck.addEventListener('scroll',()=>{
     updateNav();
   }
 },{passive:true});
-homeBtn.addEventListener('click', e=>{e.stopPropagation();go(0);});
+homeBtn.addEventListener('click', e=>{e.stopPropagation();go(0);reseedAudioRandom(true);});
 document.getElementById('prev').addEventListener('click',()=>go(current-1));
-document.getElementById('next').addEventListener('click',()=>go(current===slides.length-1?0:current+1));
+document.getElementById('next').addEventListener('click',()=>{
+  if(current===slides.length-1){
+    go(0);
+    reseedAudioRandom(true);
+  } else {
+    go(current+1);
+  }
+});
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(current+1);if(e.key==='ArrowLeft')go(current-1)});
 
 function build(){
@@ -648,7 +637,7 @@ function build(){
 }
 deck.addEventListener('click',e=>{
  const g=e.target.closest('[data-group]'),p=e.target.closest('[data-player]');
- if(g){activeGroup=g.dataset.group;activePlayer='all';build()}
+ if(g){activeGroup=g.dataset.group;activePlayer='all';build();reseedAudioRandom(true)}
  if(p){activePlayer=p.dataset.player;build();go(2)}
 });
 build();
