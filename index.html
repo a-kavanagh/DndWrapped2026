@@ -10,6 +10,9 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 body{overflow:hidden}.app{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 75% 10%,#34234b 0,transparent 40%),radial-gradient(ellipse at 5% 90%,#1a3440 0,transparent 40%),var(--bg)}
 header{z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:#101018d9;backdrop-filter:blur(16px)}
+.brand-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+.home-btn{border:1px solid #ffffff30;background:#ffffff0d;color:var(--ink);border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.home-btn:hover{border-color:var(--accent);color:var(--accent)}
 .brand{font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}.brand small{color:var(--accent)}
 .audio-ctl{display:flex;align-items:center;gap:8px;min-width:0}
 .track-label{font-size:10px;color:var(--muted);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw;display:none}
@@ -75,7 +78,10 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 <body>
 <div class="app">
 <header>
-  <div class="brand">D&D Wrapped <small>’26</small></div>
+  <div class="brand-wrap">
+    <button class="home-btn" id="homeBtn" type="button" aria-label="Return to start slide">🏠 Home</button>
+    <div class="brand">D&D Wrapped <small>’26</small></div>
+  </div>
   <div class="audio-ctl">
     <span class="track-label" id="trackLabel">Audio · Add MP3s to activate</span>
     <button class="mute-btn on" id="muteBtn" aria-label="Toggle background music" aria-pressed="true">🔊 Mute</button>
@@ -300,17 +306,22 @@ flame:{
    Example GitHub raw URL:
    "https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/audio/starpunks.mp3"
 */
-const AUDIO_FOLDERS = {
-  star: "file:///C:/Users/andre/Downloads/audio/star/",
-  flame: "file:///C:/Users/andre/Downloads/audio/flame/"
+const GITHUB_REPO = {
+  owner: "a-kavanagh",
+  repo: "DndWrapped2026",
+  branch: "main",
+  basePath: "audio"
 };
 
-// Add your actual MP3 filenames inside each folder.
-// If there are fewer tracks than slides, they automatically cycle through the existing ones.
-const AUDIO_TRACKS = {
+const GITHUB_SUBFOLDERS = {
+  star: "star",
+  flame: "flame"
+};
+
+// Optional fallback tracks if GitHub API is rate-limited or offline
+const FALLBACK_TRACKS = {
   star: [
-    "Cyberpunk 2077 Combat Music.mp3",
-    // "track2.mp3"
+    "Cyberpunk 2077 Combat Music.mp3"
   ],
   flame: [
     "John Powell - Test Drive (From How To Train Your Dragon Music From The Motion Picture).mp3",
@@ -321,8 +332,11 @@ const AUDIO_TRACKS = {
 const bgAudio = document.getElementById('bgAudio');
 const trackLabel = document.getElementById('trackLabel');
 const muteBtn = document.getElementById('muteBtn');
+const homeBtn = document.getElementById('homeBtn');
 const TARGET_VOLUME = 0.45;
 const FADE_MS = 650;
+const AUDIO_EXT_RE = /\.(mp3|ogg|wav|m4a|flac|aac|webm)$/i;
+
 let audioMuted = false;
 let pendingRandomSeek = false;
 let fadeTimer = null;
@@ -330,20 +344,77 @@ let currentTrackSrc = "";
 let trackPlanGroup = null;
 let trackPlanLen = 0;
 let trackPlanSlots = [];
+const discoveredTracks = { star: null, flame: null };
+const loadingTracks = { star: null, flame: null };
 
-function resolveTrackSrc(group, entry){
-  if(!entry) return "";
-  if(/^(https?:|file:)/i.test(entry)) return entry;
-  return (AUDIO_FOLDERS[group] || "") + encodeURI(entry.replace(/^\/+/, ""));
+function buildRawTrackUrl(group, fileName){
+  const sub = GITHUB_SUBFOLDERS[group] || group;
+  const encodedPath = [GITHUB_REPO.basePath, sub, fileName]
+    .filter(Boolean)
+    .map(part => encodeURIComponent(part))
+    .join("/");
+  return `https://raw.githubusercontent.com/${GITHUB_REPO.owner}/${GITHUB_REPO.repo}/${GITHUB_REPO.branch}/${encodedPath}`;
+}
+
+async function fetchGroupTracks(group){
+  if(Array.isArray(discoveredTracks[group]) && discoveredTracks[group].length){
+    return discoveredTracks[group];
+  }
+  if(loadingTracks[group]){
+    return loadingTracks[group];
+  }
+  const sub = GITHUB_SUBFOLDERS[group] || group;
+  const apiUrl = `https://api.github.com/repos/${GITHUB_REPO.owner}/${GITHUB_REPO.repo}/contents/${encodeURIComponent(GITHUB_REPO.basePath)}/${encodeURIComponent(sub)}?ref=${encodeURIComponent(GITHUB_REPO.branch)}`;
+
+  loadingTracks[group] = fetch(apiUrl, { headers: { Accept: "application/vnd.github+json" } })
+    .then(res => {
+      if(!res.ok) throw new Error("GitHub API status " + res.status);
+      return res.json();
+    })
+    .then(items => {
+      const files = Array.isArray(items)
+        ? items
+            .filter(item => item && item.type === "file" && AUDIO_EXT_RE.test(item.name || ""))
+            .map(item => ({
+              name: item.name,
+              title: item.name.replace(/\.[^.]+$/, ""),
+              url: item.download_url || buildRawTrackUrl(group, item.name)
+            }))
+        : [];
+      if(files.length){
+        discoveredTracks[group] = files;
+        return files;
+      }
+      const fb = (FALLBACK_TRACKS[group] || []).map(name => ({
+        name,
+        title: name.replace(/\.[^.]+$/, ""),
+        url: buildRawTrackUrl(group, name)
+      }));
+      discoveredTracks[group] = fb;
+      return fb;
+    })
+    .catch(() => {
+      const fb = (FALLBACK_TRACKS[group] || []).map(name => ({
+        name,
+        title: name.replace(/\.[^.]+$/, ""),
+        url: buildRawTrackUrl(group, name)
+      }));
+      discoveredTracks[group] = fb;
+      return fb;
+    })
+    .finally(() => {
+      loadingTracks[group] = null;
+    });
+
+  return loadingTracks[group];
 }
 
 // Build a slide-to-track plan that changes ~4 times across the deck (every 3–6 slides)
-function buildTrackPlan(group, totalSlides){
-  const list = AUDIO_TRACKS[group] || [];
+function buildTrackPlan(group, totalSlides, list){
   trackPlanGroup = group;
   trackPlanLen = totalSlides;
   trackPlanSlots = [];
-  if(!list.length || !totalSlides) return;
+  if(!Array.isArray(list) || !list.length || !totalSlides) return;
 
   const numSwitches = Math.min(4, Math.max(1, Math.floor((totalSlides - 1) / 3)));
   const segmentSize = Math.max(3, Math.min(6, Math.round(totalSlides / (numSwitches + 1))));
@@ -360,13 +431,14 @@ function buildTrackPlan(group, totalSlides){
   }
 }
 
-function getSlideTrackSrc(group, slideIdx){
+function getSlideTrackEntry(group, slideIdx){
+  const list = discoveredTracks[group];
+  if(!Array.isArray(list) || !list.length) return null;
   const total = slides.length || 1;
-  if(trackPlanGroup !== group || trackPlanLen !== total){
-    buildTrackPlan(group, total);
+  if(trackPlanGroup !== group || trackPlanLen !== total || !trackPlanSlots.length){
+    buildTrackPlan(group, total, list);
   }
-  const entry = trackPlanSlots[slideIdx] || "";
-  return resolveTrackSrc(group, entry);
+  return trackPlanSlots[slideIdx % trackPlanSlots.length] || null;
 }
 
 function seekRandomStart(){
@@ -415,16 +487,27 @@ function loadAndFadeIn(src){
 }
 
 function syncAudioSource(){
-  const src = getSlideTrackSrc(activeGroup, current);
-  if(!src){
-    bgAudio.pause();
-    bgAudio.removeAttribute('src');
-    currentTrackSrc = "";
-    trackLabel.textContent = "Audio · Add filenames in AUDIO_TRACKS";
+  const groupAtStart = activeGroup;
+  const entry = getSlideTrackEntry(groupAtStart, current);
+  if(!entry){
+    trackLabel.textContent = (groupAtStart === 'star' ? "Crit Happens!" : "attaNOTics") + " · Loading GitHub tracks…";
+    fetchGroupTracks(groupAtStart).then(list => {
+      if(activeGroup !== groupAtStart) return;
+      if(!list.length){
+        bgAudio.pause();
+        bgAudio.removeAttribute('src');
+        currentTrackSrc = "";
+        trackLabel.textContent = "Audio · No tracks found in GitHub folder";
+        return;
+      }
+      buildTrackPlan(groupAtStart, slides.length || 1, list);
+      syncAudioSource();
+    });
     return;
   }
-  const fileName = src.split('/').pop().replace(/\.[^.]+$/, '');
-  trackLabel.textContent = (activeGroup === 'star' ? "Crit Happens!" : "attaNOTics") + " · " + decodeURIComponent(fileName);
+
+  const src = entry.url;
+  trackLabel.textContent = (groupAtStart === 'star' ? "Crit Happens!" : "attaNOTics") + " · " + entry.title;
 
   const changed = currentTrackSrc !== src;
   if(changed){
@@ -530,6 +613,7 @@ deck.addEventListener('scroll',()=>{
     updateNav();
   }
 },{passive:true});
+homeBtn.addEventListener('click', e=>{e.stopPropagation();go(0);});
 document.getElementById('prev').addEventListener('click',()=>go(current-1));
 document.getElementById('next').addEventListener('click',()=>go(current===slides.length-1?0:current+1));
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(current+1);if(e.key==='ArrowLeft')go(current-1)});
